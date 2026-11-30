@@ -653,7 +653,7 @@ In this case we are building hello world using Intel's compilers and Intel's MPI
 
 These hello world programs will report the version of the MPI library used.  The report they are using Intel MPI.
 
-However, if we load the modules craype and cray-mpich-abi the Intel MPI library gets replaced with Cray MPI at runtime.  This is reported in the program output.  the advantage is better performance for off node communication.  Cray-mpich-abi will not work if the program contains C++ MPI calls but will work if C++ calls normal C MPI routines as dictated by the standard.
+However, if we load the modules craype and cray-mpich-abi the Intel MPI library gets replaced with Cray MPI at runtime.  This is reported in the program output.  The advantage is better performance for off node communication.  Cray-mpich-abi will not work if the program contains C++ MPI calls but will work if C++ calls normal C MPI routines as dictated by the standard.
 
 ??? example "mpi/normal/intel+abi"
 	```bash
