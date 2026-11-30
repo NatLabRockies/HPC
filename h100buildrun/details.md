@@ -818,7 +818,7 @@ In this case we are building normal MPI programs but using a nvhpc/26.1.  This p
 	
 	
 ## mpi/withcuda/cray
-	This example is a MPI ping-pong test where the data starts and ends up on a GPU but passes through CPU memory. Here are the Cuda copy routines and MPI routines. d_A is a GPU (device) array.  It is copied to/from A a CPU array using cudaMemcpy.  A is sent/received via the MPI calls.
+This example is a MPI ping-pong test where the data starts and ends up on a GPU but passes through CPU memory. Here are the cuda copy routines and MPI routines. d_A is a GPU (device) array.  It is copied to/from A a CPU array using cudaMemcpy.  A is sent/received via the MPI calls.
 	
 	
 	```
