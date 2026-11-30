@@ -841,7 +841,7 @@ This example is a MPI ping-pong test where the data starts and ends up on a GPU 
 
 We are using PrgEnv-nvhpc which combines Cray MPI and NVIDIA's back end compilers.  
 
-Here we use CC. If we were compiling Fortran then ftn instead of CC.  These are wrappers that point to Cray MPI.
+Here we use CC. If we were compiling Fortran, then we would use ftn instead of CC.  These are wrappers that point to Cray MPI.
 
 We also build and run a multi-GPU version of stream which measures numerical performance of the GPU Stream is run simultaneously on all GPUs.  This code can test that can be run to test if a GPU is running properly.  
 
@@ -902,10 +902,9 @@ Since PrgEnv-* is compatible with slurm we launch using srun. We do a on-node an
 ## mpi/withcuda/nlropenmpi
 This example is a MPI ping-pong test where the data starts and ends up on a GPU but passes through CPU memory.  See the explanation in the previous example.
 
-We are using ml openmpi/5.0.3 and ml cuda/13.2.  These supply a NREL built version of OpenMPI with NVIDIA's backend compilers.  However, 
-we can't use mpicc for the compile.  We need to use nvcc with the appropriate flags to pull in the MPI include and library files.
+We are using ml openmpi/5.0.3 and ml cuda/13.2.  These supply a NLR built version of OpenMPI with NVIDIA's backend compilers.  However, we can't use mpicc for the compile.  We need to use nvcc with the appropriate flags to pull in the MPI include and library files.
 
-We also build and run a multi-GPU version of stream which measures numerical performance of the GPU Stream is run simultaneously on all GPUs.  This code cone test that can be run to test if a GPU is running properly.  
+We also build and run a multi-GPU version of stream which measures numerical performance of the GPU Stream is run simultaneously on all GPUs.  This code can be run to test if a GPU is running properly.  
 
 ??? example "mpi/withcuda/nlropenmpi"
 	```bash
