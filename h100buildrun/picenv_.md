@@ -1,12 +1,12 @@
 # Environment Comparisons
 
-If you work with Linux long enough you'll someday run into "That worked yesterday but not today" or "That works for her and not for me."
+If you work with Linux long enough, you'll someday run into "That worked yesterday but not today" or "That works for her and not for me."
 
-In the first case either something changed in your user space or some installed program changed.
+In the first case, either something changed in your user space or some installed program changed.
 
-In the second case there might be slight differences in the setup of your environments. 
+In the second case, there might be slight differences in the setup of your environments. 
 
-The python program picenv is designed to make it easy to track down differences in environments; that is the output from printenv. 
+The python program picenv is designed to make it easy to track down differences in environments; that is, the output from printenv. 
 
 Two environment to be compared are "archived" with picenv.  Then picenv is run in a compare mode and it prints three concise lists of differences:
 1.  Variables in both environments but differ
