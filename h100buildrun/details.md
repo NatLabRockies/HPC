@@ -265,7 +265,7 @@ The examples are spread across a number of directories.  All examples can be run
 
 * Our driver script is just "doall".
 * Each example directory contains a file "doit".
-* Our driver looks for each directory with an example; Goes there and sources doit.
+* Our driver looks for each directory with an example; goes there and sources doit.
 * We can select the default gcc compiler to use by setting the environmental variable MYGCC; this can be done outside of the script before sbatch. The possible versions of gcc are set as shown below:
 	 - export MYGCC=gcc-native/12.2
 	 - export MYGCC=gcc-native/13.2
