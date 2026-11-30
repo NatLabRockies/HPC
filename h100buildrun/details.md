@@ -1545,7 +1545,7 @@ For the GPU version, we use nvhpc which gives us access to NVIDIA's compilers an
 
 The first command line argument is the size of the cube.
 
-In a single invocation the program will run on both 1 and then 4 GPUs.  If the second command line option is 1 it will run on a single GPU version then on all 4 gpus.  When it is 2 it will run the 4 gpu version first.  
+In a single invocation the program will run on both 1 and then 4 GPUs.  If the second command line option is 1, it will run on a single GPU version then on all 4 gpus.  When it is 2, it will run the 4 gpu version first.  
 
 We actually run the code 4 times and see different runtimes.
 
