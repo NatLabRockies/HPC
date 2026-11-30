@@ -127,7 +127,7 @@ will show
     Versions:
       gcc/14.2.0
     Other possible modules matches:
-      gcc-native  gcc-native-mixed  
+      gcc-native  gcc-mixed  gcc-native-mixed 
 ...
 ...
 ```
