@@ -649,7 +649,7 @@ We use:
 
 ## mpi/normal/intel+abi
 
-In this case we are building hello world using Intel's compilers and Intel's MPI.  We load the intel-onapi-{mpi,compilers} modules and build with mpiicx and and mpifc.
+In this case, we are building hello world using Intel's compilers and Intel's MPI.  We load the intel-onapi-{mpi,compilers} modules and build with mpiicx and mpifc.
 
 These hello world programs will report the version of the MPI library used.  The report they are using Intel MPI.
 
