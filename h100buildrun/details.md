@@ -1083,7 +1083,7 @@ We compile with mpiCC.  Since NVIDIA's MPI does not support srun we launch with 
 
 ## mpi/cudaaware
 
-This example is a ping-pong test where the dat starts and ends up on a GPU. Unlike the previous examples there is no explicit copy to/from the GPU and CPU.  Data is sent directly between GPUs.  The array d_A is a device array and is not defined on the CPU.  This is much faster than doing an explicit copy.  
+This example is a ping-pong test where the dat starts and ends up on a GPU. Unlike the previous examples, there is no explicit copy to/from the GPU and CPU.  Data is sent directly between GPUs.  The array d_A is a device array and is not defined on the CPU.  This is much faster than doing an explicit copy.  
 
 ```
 		for(int i=1; i<=5; i++){
