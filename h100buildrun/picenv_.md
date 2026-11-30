@@ -69,7 +69,7 @@ Without any inputs:
 
 Note: picenv will grab the loaded modules so we don't have a separate command for this function. 
     
-The pickle file is not human readable.  However, you can dump the contents of the file in text using the -d option.  For the environment the output is easier to read than from printenv.  We can also look for particular variables.  For example to get the loaded modules
+The pickle file is not human readable.  However, you can dump the contents of the file in text using the -d option.  For the environment, the output is easier to read than from printenv.  We can also look for particular variables.  For example, to get the loaded modules
 
 ```
 [tkaiser2@gila-compute-1 bin]$ picenv -d  env_dump | grep LOADEDMODULES -A 1
