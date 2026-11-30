@@ -20,7 +20,7 @@ Compiles for GPU nodes should be done on GPU login or GPU compute nodes. GPU job
 
 
 ## Requirements for interactive sessions and slurm batch scripts
-This command will give you exclusive access to a GPU node, all of its memory for 2 hours and all 4 of its GPUs.  If you don't want a full node take out the -exclusive --mem=0  flags and specify the number of GPUs desired in the gres option.
+This command will give you exclusive access to a GPU node, all of its memory for 2 hours and all 4 of its GPUs.  If you don't want a full node take out the `--exclusive --mem=0`  flags and specify the number of GPUs desired in the `--gres` option.
 ```
 salloc --exclusive --mem=0 --nodes=1 -t 02:00:00 --partition=gpu-h100 --gres=gpu:h100:4 --account=XXXX
 ```
