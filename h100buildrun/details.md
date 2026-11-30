@@ -2,11 +2,11 @@
 This page describes how to build and run on Kestrel's GPU nodes using several programming paradigms.  There are pure Cuda programs, Cuda aware MPI programs, MPI programs without Cuda, MPI programs with Cuda, MPI programs with Openacc, and pure Openacc programs. 
 
 ## Kestrel GPU compute nodes
-* \>150 nodes
+* 156 nodes
 * Each node has:
  - Dual AMD Genoa chips with 64 cores each for a total of 128 cores
  - \>=384 GB memory
- - 4 NVIDIA h100 GPUs with 80 GB memory each
+ - 4 NVIDIA H100 GPUs with 80 GB memory each
  - \>= 3 TB local storage
 
 
@@ -37,7 +37,7 @@ Batch scripts should contain the partition and the number of GPUs desired.
 
 
 ## GPU debug partition
-In addition to the normal GPU partition, gpu-h100, there is a debug partition, debug-gpu,  with two nodes.  You can ask for either 1 or 2 nodes but you can't access more than 2 GPUs in total.  If you ask for two nodes you can only "see" 1 GPU on each node.  If you ask for 1 node you can ask for either 1 GPU or 2 GPUs.  Here are some example salloc commands.
+In addition to the normal GPU partition, gpu-h100, there is a debug partition, debug-gpu.  You can ask for either 1 or 2 nodes but you can't access more than a total of 2 GPU devices in the job. To illustrate, if you ask for 2 nodes you can only "see" 1 GPU on each node.  If you ask for 1 node you can ask for either 1 GPU or 2 GPUs.  Here are some example salloc commands.
 
 ### One node with 1 GPU visible
 ```
@@ -67,13 +67,12 @@ The rest of this document describes procedures (module load, compile, running ap
 tar -xzf /nopt/nlr/apps/examples/gpu/h100.tgz
 ```
 
-<!--
 Or you can use git to do a download:
 
 ```
 git clone $USER@kestrel.hpc.nlr.gov:/nopt/nlr/apps/examples/gpu/h100 h100
 ```
--->
+
 After getting the source you can run all of the examples:
 
 ```
@@ -512,9 +511,9 @@ Here we build and run a single GPU code stream.cu. This code is a standard bench
 
 ## cuda/nvidia
 
-Stream.cu runs a standard benchmark showing the computational speed of the gpu for simple math operations.
+Stream.cu runs a standard benchmark showing the computational speed of the GPU for simple math operations.
 
-We use nvhpc-nompi which is a NREL written environment that builds cuda programs without MPI and run on each of the GPUs one at a time.
+We use nvhpc-nompi which is a NLR written environment that builds cuda programs without MPI and run on each of the GPUs one at a time.
 
 ??? example "cuda/nvidia"
 	```bash
@@ -729,48 +728,7 @@ However, if we load the modules craype and cray-mpich-abi the Intel MPI library 
 
 ## mpi/normal/nvidia/nlropenmpi
 
-Kestrel does not currently have a version of NLR OpenMPI built with Nvidia backend compilers.  Programs can be built with Nvidia's version of OpenMPI
-<!--
-In this case we are building normal MPI programs but using a NREL built OpenMPI and a NREL installed version of NVIDIA's environment.  This particular OpenMPI was built using NVIDIA's compilers and thus is more compatible with other NVIDIA packages.  NREL's MPI versions are built with slurm support so these programs are launched with srun.
-
-X-- 006 --X
-
-```
-# Start from a known module state, the default
-module_restore
-
-# Load modules
-#module unload PrgEnv-cray/8.5.0
-#module unload nvhpc/24.1
-
-if [ -z ${MYGCC+x} ]; then module load gcc ; else module load $MYGCC ; fi
-#ml openmpi/4.1.6-nvhpc
-ml openmpi
-ml nvhpc-nompi/24.1
-ml binutils
-
-<< ++++ 
- Compile our program
- Here we use mpicc and mpif90.  There is support for Cuda
- but we are not using it in this case.
-++++
-
-mpicc helloc.c -o helloc
-mpif90 hellof.f90 -o hellof
-
-# We run with two tasks per nodes an two tasks on one node.
-for arg in "--tasks-per-node=2 -n 4 --nodes=2" "-n 2 --nodes=1 --tasks-per-node=2" ; do
-   echo running Fortran version
-   srun $arg hellof
-   echo
-   echo running C version
-   srun $arg helloc
-   echo
-done
-
-
-```
--->
+Kestrel does not currently have a version of NLR OpenMPI built with Nvidia backend compilers.  Programs can be built with Nvidia's version of OpenMPI.
 
 ## mpi/normal/nvidia/nvidiaopenmpi
 
@@ -843,7 +801,7 @@ We are using PrgEnv-nvhpc which combines Cray MPI and NVIDIA's back end compiler
 
 Here we use CC. If we were compiling Fortran, then we would use ftn instead of CC.  These are wrappers that point to Cray MPI.
 
-We also build and run a multi-GPU version of stream which measures numerical performance of the GPU Stream is run simultaneously on all GPUs.  This code can test that can be run to test if a GPU is running properly.  
+We also build and run a multi-GPU version of stream which measures numerical performance of the GPU Stream is run simultaneously on all GPUs.  This code can be run to test if a GPU is running properly.  
 
 Since PrgEnv-* is compatible with slurm we launch using srun. We do a on-node and off-node test.
 
@@ -961,69 +919,9 @@ We also build and run a multi-GPU version of stream which measures numerical per
 ## mpi/withcuda/nvidia/nlropenmpi
 
 Kestrel does not currently have a version of NLR OpenMPI built with Nvidia backend compilers.  Programs can be built with nvcc and the gcc compiled version OpenMPI as shown above.
-<!--
-
-## mpi/withcuda/nvidia/nlropenmpi
-
-This example is a MPI ping-pong test where the data starts and ends up on a GPU but passes through CPU memory.  See the explanation in the previous example.
-
-We are using ml openmpi/4.1.6-nvhpc and ml nvhpc-nompi/24.1.  These supply a NREL built version of OpenMPI with NVIDIA's backend compilers.
-
-Here we use mpiCC. If we were compiling Fortran then ftn instead of CC.  These are wrappers that point to Cray MPI.
-
-We also build and run a multi-GPU version of stream which measures numerical performance of the GPU Stream is run simultaneously on all GPUs.  This code cone test that can be run to test if a GPU is running properly.  
-
-Since PrgEnv-* is compatible with slurm we launch using srun. We do a on-node and off-node test.
-
-XX-- 009 --XX
-
-
-
-```
-# Start from a known module state, the default
-module_restore
-
-# Load modules
-#module unload PrgEnv-cray/8.5.0
-#module unload nvhpc/24.1
-
-if [ -z ${MYGCC+x} ]; then module load gcc ; else module load $MYGCC ; fi
- module use /nopt/nrel/apps/gpu_stack/modules/old/compilers_mpi
-ml openmpi/4.1.6-nvhpc
-ml nvhpc-nompi/24.1
-ml binutils
-
-<< ++++ 
- Compile our program
- Here we use mpiCC which uses, in this case a NREL built  version
- of MPI and Nvidia's backend compiler. 
-++++
-
-mpiCC ping_pong_cuda_staged.cu -o staged
-
-# We run with 2 tasks total.
-# This version of MPI does not support srun so we use mpirun
-
-echo Run on a single node
-srun --tasks-per-node=2 --nodes=1 ./staged
-
-echo Run on two nodes 
-srun --tasks-per-node=1 --nodes=2 ./staged
-
-echo running multi-gpu stream
-mpiCC -gpu=cc90  -DNTIMES=1000  mstream.cu -o mstream
-export VSIZE=3300000000
-export VSIZE=330000000
-srun --tasks-per-node=4  --nodes=2 ./mstream -n $VSIZE
-
-
-
-```
--->
 
 ## mpi/withcuda/nvidia/nvidiaopenmpi
 This example is a MPI ping-pong test where the data starts and ends up on a GPU but passes through CPU memory.  See the explanation two examples previous.
-
 
 Here we use nvhpc/26.1 which gives us Nvidia's MPI and compilers.
 
@@ -1353,47 +1251,8 @@ We launch with srun since PrgEnv-* supports the slurm scheduler.
 
 
 ## mpi/openacc/nvidia/nlropenmpi
-Kestrel does not currently have a version of NLR OpenMPI built with Nvidia backend compilers.  Programs can be built with Nvidia's version of OpenMPI
-<!--
+Kestrel does not currently have a version of NLR OpenMPI built with Nvidia backend compilers.  Programs can be built with Nvidia's version of OpenMPI.
 
-As discussed above this is a somewhat contrived example.  If does, in fact combine MPI and OpenACC but the MPI does almost nothing.  At the MPI level it is embarrassingly parallel and each MPI task does the same calculation which is enhanced via OpenACC.  MPI starts the tasks and reports a summary of timings.  However, MPI combined with OpenACC is a important paradigm.  The GPU version of VASP can combine MPI and OpenACC.
-
-Here we load openmpi/4.1.6-nvhpc and  nvhpc-nompi/24.1 which together give us a Cuda aware MPI with NVIDIA's OpenACC compile capability.
-
-We launch with srun since NREL's OpenMPI supports the slurm scheduler.
-
-XX -- 015 --XX
-
-```
-# Start from a known module state, the default
-module_restore
-
-# Load modules
-#module unload PrgEnv-cray/8.5.0
-#module unload nvhpc/24.1
-
-if [ -z ${MYGCC+x} ]; then module load gcc ; else module load $MYGCC ; fi
-ml openmpi
-ml nvhpc-nompi/24.1
-ml binutils
-export OMPI_CC=pgcc
-
-<< ++++ 
- Compile our program
- Here we use mpicc and mpif90.  There is support for Cuda
- but we are not directly using it in this case, just openacc.
-++++
-
-mpicc -acc -Minfo=accel -fast acc_c3.c -o jacobi
-
-unset OMPI_CC
-
-# We run with 4 tasks per nodes.
-srun --tasks-per-node=4 ./jacobi 46000 46000 5 nvidia
-
-
-```
--->
 
 ## mpi/openacc/nvidia/nvidiaopenmpi
 
@@ -1544,11 +1403,11 @@ For the GPU version, we use nvhpc which gives us access to NVIDIA's compilers an
 
 The first command line argument is the size of the cube.
 
-In a single invocation the program will run on both 1 and then 4 GPUs.  If the second command line option is 1, it will run on a single GPU version then on all 4 gpus.  When it is 2, it will run the 4 gpu version first.  
+In a single invocation the program will run on both 1 and then 4 GPUs.  If the second command line option is 1, it will run on a single GPU version then on all 4 GPUs.  When it is 2, it will run the 4 GPU version first.  
 
 We actually run the code 4 times and see different runtimes.
 
-For the FFTW version we load ml  PrgEnv-cray and cray-fftw.   
+For the FFTW version, we load the appropriate module stack via `module load cpe-stack craype-x86-genoa PrgEnv-cray cray-fftw`.   
 
 Again, we run on a cube of size 512.
 
@@ -1620,10 +1479,6 @@ Again, we run on a cube of size 512.
 	```
 
 
-
-
-
-
 # Source credits
 
 1. stream.cu - https://github.com/bcumming/cuda-stream with mods for MPI
@@ -1635,20 +1490,4 @@ Again, we run on a cube of size 512.
 1. cusolver\_getrf\_example.cu - https://github.com/NVIDIA/CUDALibrarySamples.git with significant mods
 1. 3d\_mgpu\_c2c\_example.cpp - https://github.com/NVIDIA/CUDALibrarySamples.git
 1. ftw3d.c - Tim Kaiser tkaiser2@nlr.gov
-
-<!-- 
-
-```
-
-function to rm run commands 
-dobuildit () {
-
-cat doit | sed s/mpirun/#mpirun/ | sed s/srun/#srun/ > buildit
-
-}
-
-```
- -->
-
-
 
