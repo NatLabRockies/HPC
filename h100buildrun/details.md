@@ -1541,7 +1541,7 @@ For the Intel version, we link against their MKL library.
 
 We are doing FFTs on a cube.  There are two versions.  3d_mgpu_c2c_example.cpp is a multi GPU program that will also run on a single GPU.  fftw3d.c calls fftw; in this case Cray's version.  fftw3d.c can also be compiled for 1d and 2d; see the source.
 
-For the GPU version we use nvhpc which gives us access to NVIDIA's compilers and libraries.  We compile with nvcc and also link with nvcc specifying the path to the Cuda fft library.
+For the GPU version, we use nvhpc which gives us access to NVIDIA's compilers and libraries.  We compile with nvcc and also link with nvcc specifying the path to the Cuda fft library.
 
 The first command line argument is the size of the cube.
 
