@@ -774,7 +774,7 @@ done
 
 ## mpi/normal/nvidia/nvidiaopenmpi
 
-In this case we are building normal MPI programs but using a nvhpc/26.1.  This particular MPI was built using NVIDIA's compilers and thus is more compatible with other NVIDIA packages.  This version of MPI does not support slurm's srun command so we launch with mpirun.
+In this case, we are building normal MPI programs but using a nvhpc/26.1.  This particular MPI was built using NVIDIA's compilers and thus is more compatible with other NVIDIA packages.  This version of MPI does not support slurm's srun command so we launch with mpirun.
 
 ??? example "mpi/normal/nvidia/nvidiaopenmpi"
 
