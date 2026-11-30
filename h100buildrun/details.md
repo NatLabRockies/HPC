@@ -1272,7 +1272,7 @@ Here we use nvhpc which gives us access to NVIDIA's compilers.  We don't use MPI
 
 We run on each GPU of each node in turn.  The variable CUDA_VISIBLE_DEVICES sets the GPU number.  
 
-Since this is not a MPI program we don't actually need srun.  However, we use it in this case with the -w option to select the node on which we will run.
+Since this is not a MPI program, we don't actually need srun.  However, we use it in this case with the -w option to select the node on which we will run.
 
 
 ??? example "opwnacc/nvidia"
