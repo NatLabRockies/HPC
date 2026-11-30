@@ -216,7 +216,7 @@ If you copy picenv to some directory you can create an alias picmod to have the 
 See picenv.md for more details.
 
 ## Just MPI
-There is an extra slurm script *quick* which does a build of C and Fortran MPI hello world.  The script shows that to get a MPI program to build with the standard Programing environments PrgEnv-{cray,intel,gnu}.  These environments build using Cray's MPI and the various back end compilers.  The script also builds for Intel MPI with Intel backend compilers.  By default the script will not run the C versions of the example.  You can enable running C by commenting out the line:
+There is an extra slurm script *quick* which does a build of C and Fortran MPI hello world.  The script shows that to get a MPI program to build with the standard Programing environments PrgEnv-{cray,intel,gnu}.  These environments build using Cray's MPI and the various back end compilers.  The script also builds for Intel MPI with Intel backend compilers.  By default, the script will not run the C versions of the example.  You can enable running C by commenting out the line:
 ```
 false ; TF=$?
 ```
