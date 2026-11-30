@@ -424,7 +424,7 @@ Our script, shown below does the following:
 ## cuda/cray
 Here we build and run a single GPU code stream.cu.  This code is a standard benchmark that measures the floating point performance for a GPU.
 
-In this case we are loading PrgEnv-nvhpc/8.6.0 which requires cray-cpe-stack/25.03.  We compile with the "wrapper" compiler CC which, in this case builds with NVIDIA's backend compiler.  CC would "pull in" Cray's MPI it it was required.
+In this case, we are loading PrgEnv-nvhpc/8.6.0 which requires cray-cpe-stack/25.03.  We compile with the "wrapper" compiler CC which, in this case, builds with NVIDIA's backend compiler.  CC would "pull in" Cray's MPI if it was required.
 
 We run on each GPU of each Node in our allocation.
 
