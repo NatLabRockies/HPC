@@ -292,7 +292,7 @@ export doits="./cudalib/factor/doit ./cudalib/fft/doit ./mpi/cudaaware/doit"
     * ./mpi/withcuda/nvidia/nlropenmpi/
     * ./mpi/normal/nvidia/nlropenmpi/
 
-work as of August 2026.  These do not work because there in not a version of OpenMPI compiled nvidia's backend available.  These examples will be skipped.
+work as of August 2026.  These do not work because there is not a version of OpenMPI compiled nvidia's backend available.  These examples will be skipped.
 
 
 
