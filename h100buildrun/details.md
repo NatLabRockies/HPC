@@ -61,7 +61,7 @@ salloc --account=XXXX --nodes=2 --time=01:00:00 --partition=debug-gpu —gres=gp
 
 ## Examples
 
-The rest of this document describes procedures, (module load, compile, running apps) for using some of the programming paradigms available on the GPU nodes.  The examples are contained in a tarball available on Kestrel via the command:
+The rest of this document describes procedures (module load, compile, running apps) for using some of the programming paradigms available on the GPU nodes.  The examples are contained in a tarball available on Kestrel via the command:
 
 ```
 tar -xzf /nopt/nlr/apps/examples/gpu/h100.tgz
