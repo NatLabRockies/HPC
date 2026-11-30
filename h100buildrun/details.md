@@ -1449,7 +1449,7 @@ We next build the GPU version using nvhpc-stdalone which gives us access to Cuda
 
 Next we run these two examples.  For the CPU version, we run using 32 threads.  For the GPU version, we run on each of the GPUs in turn.  
 
-For the Intel version we link against their MKL library.
+For the Intel version, we link against their MKL library.
 
 ??? example "cudalib/factor"
 	```bash
