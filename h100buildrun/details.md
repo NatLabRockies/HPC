@@ -467,7 +467,7 @@ We run on each GPU of each Node in our allocation.
 
 ## cuda/gccalso
 
-Here we build and run a single GPU code stream.cu. This code is a standard benchmark that measures the floating point performance for a GPU.  In this case we break the compile into two parts; compiling the "normal" C portions with gcc and the Cuda portions with compilers enabled via the load nvhpc.  This is NVIDIA's compilers without MPI.
+Here we build and run a single GPU code stream.cu. This code is a standard benchmark that measures the floating point performance for a GPU.  In this case, we break the compile into two parts; compiling the "normal" C portions with gcc and the cuda portions with compilers enabled via the load nvhpc.  This is NVIDIA's compilers without MPI.
 
 
 ??? example "cuda/gccalso"
