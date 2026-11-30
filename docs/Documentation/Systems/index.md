@@ -16,7 +16,7 @@ NLR operates two on-premises systems for computational work.
 | Login       | kestrel.hpc.nlr.gov | gila.hpc.nlr.gov |
 | CPU         | Dual socket Intel Xeon Sapphire Rapids | Dual AMD EPYC Milan |
 | Cores per CPU Node | 104 cores | Varies by partition | 
-| Interconnect | HPE Slingshot 11 | 25GbE |
+| Interconnect | HPE Slingshot 12 | 25GbE |
 | HPC scheduler | Slurm | Slurm |
 | Network Storage | 95PB Lustre | multi-PB Ceph
 | GPU         | 156 4x NVIDIA H100 SXM GPUs | NVIDIA A100, NVIDIA GH200, AMD MI210
