@@ -1551,7 +1551,7 @@ We actually run the code 4 times and see different runtimes.
 
 For the FFTW version we load ml  PrgEnv-cray and cray-fftw.   
 
-Again we run on a cube of size 512.
+Again, we run on a cube of size 512.
 
 ??? example "cudalib/fft"
 	```bash
