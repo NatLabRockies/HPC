@@ -10,7 +10,7 @@ title: Help and Support
 [HPC-Requests@nlr.gov](mailto:HPC-Requests@nlr.gov) - Email for HPC questions related to allocation requests and to request increases/decreases to allocation units or storage. 
 
 ## Microsoft Teams
-Each system has a Microsoft Teams channel where users can collaborate and post questions. The Team chats are one of the primary ways we communicate announcements and status updates for these systems. 
+Each system has a Microsoft Teams channel where users can collaborate and post questions.
 
 We update the team channel members annually based on HPC project members. However, if we missed you and you would like to join, please use the following instructions:
 
