@@ -13,7 +13,7 @@ Do not mix CPE and NLR toolchain modules in the same session; always start with 
 
 *Cray's MPICH is a high performance and widely portable implementation of the Message Passing Interface (MPI) standard.*
 
-Cray-MPICH is only available on Kestrel, through the CPE workflow:
+Cray-MPICH is only available on Kestrel through the CPE workflow:
 
 ```bash
 module reset
@@ -65,7 +65,8 @@ Non-default locations of this file may be set through the `OMPI_TMPDIR` environm
 
 * If you are running only a few ranks per node with modest buffer space requirements, consider setting `OMPI_TMPDIR` to `/dev/shm` in your job script.
 
-* If you are running many ranks per node, you should set `OMPI_TMPDIR` to `$TMPDIR`, which Slurm automatically points at node-local scratch (`/tmp/scratch/$SLURM_JOB_ID`) and holds at least 1 TB depending on node type.
+* If you are running many ranks per node, set `OMPI_TMPDIR` to `/scratch/$USER`.
+
 
 
 ### Supported Versions

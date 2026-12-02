@@ -32,7 +32,7 @@ Use the Cray compiler wrappers `cc`, `CC`, and `ftn` — they automatically invo
 
 ### 2. NLR-Provided Toolchains
 
-NLR-provided toolchains let you select a compiler and its associated libraries individually, similar to the old Eagle-style module experience. Loading a compiler base module reveals only the software built for that specific toolchain:
+NLR-provided toolchains let you select a compiler and its associated libraries individually. Loading a compiler base module reveals only the software built for that specific toolchain:
 
 ```bash
 module reset
@@ -86,11 +86,9 @@ On Kestrel, Cray-MPICH (via CPE) generally offers the best performance and stabi
 | NLR toolchain   | oneapi/2025.3.1 |intel-oneapi-mpi/2021.17.2  | C++    | mpiicpx  | icpx   | Intel oneAPI MPI|
 
 !!! note
-    The Intel Classic compilers (`icc`, `ifort`) have been fully retired in favor of the oneAPI compilers (`icx`, `icpx`, `ifx`). See [MPI](../../../Development/Programming_Models/mpi.md) and the [oneAPI Toolchain tutorial](Toolchains/intel.md) for details.
+    - The Intel Classic compilers (`icc`, `ifort`) have been fully retired in favor of the oneAPI compilers (`icx`, `icpx`, `ifx`). See [MPI](../../../Development/Programming_Models/mpi.md) and the [oneAPI Toolchain tutorial](Toolchains/intel.md) for details.
 
-Note: 
-
-The `Cray MPICH` used for each different `PrgEnv-` is pointing to a different instance of MPICH; check `module show cray-mpich` after loading a given `PrgEnv-*` to see the exact path in use.
+    - The `Cray MPICH` used for each different `PrgEnv-` is pointing to a different instance of MPICH; check `module show cray-mpich` after loading a given `PrgEnv-*` to see the exact path in use.
 
 ## PrgEnv- Programming Environments (CPE)
 
@@ -136,13 +134,13 @@ we would expect `ftn` to wrap around gfortran, the GNU fortran compiler. We can 
 
 `ftn --version`
 
-Note1: In contrast with mpich, the location of the wrappers `cc`, `CC` and `ftn` is always the same regardless of the loaded PrgEnv (part of the `craype` module).
+!!! note
+    - In contrast with mpich, the location of the wrappers `cc`, `CC` and `ftn` is always the same regardless of the loaded PrgEnv (part of the `craype` module).
 
-Note2: `cc`, `CC` and `ftn` are also wrappers around their mpi couterparts. For mpi codes, the wrappers call the necessary mpi compilers depending on which PrgEnv is loaded. 
+    - `cc`, `CC` and `ftn` are also wrappers around their mpi couterparts. For mpi codes, the wrappers call the necessary mpi compilers depending on which PrgEnv is loaded. 
+    When changing between PrgEnvs, it is better to use `module swap [current prgenv] [new prgenv]` instead of `module reset; module load [new prgenv]` due to the way the environments set some environment variables.
 
-Note3: When changing between PrgEnvs, it is better to use `module swap [current prgenv] [new prgenv]` instead of `module reset; module load [new prgenv]` due to the way the environments set some environment variables.
-
-Note: you can still directly access the underlying compiler. For example, if we're using PrgEnv-gnu (so our compilers are the GCC compilers), we can use `ftn`, or we can use `gfortran` or `mpifort` directly. It is considered best practice to use the Cray wrappers (`ftn`, `cc`, `CC`) on a Cray machine like Kestrel.
+    - you can still directly access the underlying compiler. For example, if we're using PrgEnv-gnu (so our compilers are the GCC compilers), we can use `ftn`, or we can use `gfortran` or `mpifort` directly. It is considered best practice to use the Cray wrappers (`ftn`, `cc`, `CC`) on a Cray machine like Kestrel.
 
 In fact, the use of `mpifort` can be quite confusing. Inside the PrgEnv-gnu environment, `mpifort` wraps around Cray MPICH, not OpenMPI. If instead you load the NLR `gcc` toolchain and then `openmpi`, `mpifort` will wrap around OpenMPI. Using the Cray wrappers (`ftn`, `cc`, `CC`) inside CPE helps avoid this confusion.
 
@@ -160,7 +158,7 @@ Depending on the software you're trying to run, you may need to load additional 
 
 ## NLR-Provided Toolchains
 
-NLR-provided toolchains function similarly to the old Eagle-style modules, where it is up to the user to load all necessary modules to build and run their applications. These are not CPE and should not be combined with `cpe-stack`/`PrgEnv-*` in the same session.
+For NLR-provided toolchains, it is up to the user to load all necessary modules to build and run their applications. These are not CPE and should not be combined with `cpe-stack`/`PrgEnv-*` in the same session.
 
 ```bash
 module reset

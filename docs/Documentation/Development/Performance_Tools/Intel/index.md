@@ -13,7 +13,7 @@
 	
 	You can list all the available profiling options for the machine you're profiling on, from the GUI or from the command line using `vtune -collect-list`.
 	
-	Include the following in you batch script to get a HPC-characterization profile of you application:
+	Include the following in your batch script to get an HPC-characterization profile of your application:
 	
 	```bash	
 	#!/bin/bash --login
@@ -22,8 +22,9 @@
 	#SBATCH -t 00:30:00
 	#SBATCH -A <Allocation handle>
 	
-	# $TMPDIR is already set to node-local scratch (/tmp/scratch/$SLURM_JOB_ID);
-	# no need to export it yourself.
+	# $TMPDIR is RAM-backed on most Kestrel nodes, so point it to /scratch
+	export TMPDIR=/scratch/$USER
+
 	# load the oneAPI toolchain, then the tool module it reveals
 	module reset
 	module load oneapi/2025.3.1
@@ -57,7 +58,7 @@
 	
 	# to profile the executable, just append '-trace' to mpirun
 	mpirun -trace -n 4 ./executable.exe
-	# this generates a .stf file that can viewed using the GUI
+	# this generates a .stf file that can be viewed using the GUI
 	```	
 
 	GUI:
@@ -115,14 +116,16 @@
 	$ aps <executable> # this generates an aps result directory
 	# DMP executable
 	$ mpirun -n 4 aps <executable>
-	# this generates an aps result directory # to gerate text and /hmtl result files:
+	# this generates an aps result directory
+	# to generate text and html result files:
 	$ aps --report=<the generated results directory from the previous step> 
 	# the result file can be viewed in a browser or text editor
 	```
 
 **Before you begin, please make sure that your application is compiled with the debug flag (-g), to enable profiling and debugging.**
 
-On Kestrel, `$TMPDIR` is automatically set to node-local scratch (`/tmp/scratch/$SLURM_JOB_ID`) for every job, so there is no need to export it yourself when using the oneAPI tools above.
+!!! warning "`$TMPDIR` on Kestrel"
+	On most Kestrel compute nodes, `$TMPDIR` is writes to the RAM rather than a local disk, so writing a lot of data to it can cause an out-of-memory error. When using the oneAPI tools above, set `TMPDIR` to `/scratch/$USER` (as in the example script) or request nodes with local storage. See [Local Storage](../../../Managing_Data/localstorage.md) for details.
 
 !!! tip "Loading the tools"
 	All of the oneAPI performance tools above require the `oneapi` toolchain module to be loaded first (`module reset; module load oneapi/2025.3.1`) before the tool-specific module (e.g., `intel-oneapi-vtune`) becomes visible. Use `module spider intel-oneapi-vtune` to confirm the exact version available.
