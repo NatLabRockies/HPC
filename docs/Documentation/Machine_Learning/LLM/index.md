@@ -10,20 +10,62 @@ Kestrel hosts two locally-served LLM-based assistants for coding and HPC-support
 
 ## OnField Assistant (`ofa`)
 
-[OnField Assistant](https://github.com/nileshsawant/onfield-assistant) (`ofa`) is a locally-hosted, retrieval-augmented-generation (RAG) LLM assistant for HPC and scientific-computing workflows. It runs Gemma 4 (31B, Google, Apache 2.0) via Ollama on a Kestrel GPU node, and layers RAG over Kestrel's documentation plus OpenFOAM, AMReX, MARBLES, VASP, ReFrame, and quantum-computing source/paper corpora. It currently ships eight specialized modes &mdash; `--code` (default), `--openfoam`, `--hpc`, `--amrex`, `--marbles`, `--quantum-computing`, `--vasp`, and `--rhel9_reframe` &mdash; each swapping in a different system prompt and RAG index.
+[OnField Assistant](https://github.com/nileshsawant/onfield-assistant) (`ofa`) is a locally-hosted, retrieval-augmented-generation (RAG) LLM assistant for HPC and scientific-computing workflows. It layers RAG over Kestrel's documentation plus OpenFOAM, AMReX, MARBLES, VASP, ReFrame, and quantum-computing source/paper corpora. By default it runs Gemma 4 (31B, Google, Apache 2.0) on a single Kestrel H100; larger open-weight models that span several GPU nodes can be selected the same way, and `ofa` starts and stops their servers for you (see [Models](#models)). It currently ships eight specialized modes &mdash; `code` (default), `openfoam`, `hpc`, `amrex`, `marbles`, `quantum-computing`, `vasp`, and `rhel9_reframe` &mdash; each swapping in a different system prompt and RAG index.
+
+!!! note
+    Full installation notes, the RAG-maintenance playbook, and an in-depth technical writeup live in the project's own docs: [nileshsawant.github.io/onfield-assistant](https://nileshsawant.github.io/onfield-assistant/).
+
+There are five ways to use `ofa`. If you are new to it, start with VS Code: it needs no command line, and the GPU allocation is handled for you.
+
+### 1. VS Code Chat (quick start)
+
+The OnField Assistant VS Code extension puts every `ofa` mode directly in VS Code Copilot Chat's model picker. It requests the GPU node, starts `ofa` on it, and handles the connection and the API key for you &mdash; there is nothing to configure on your laptop.
+
+Once per machine:
+
+1. **Connect VS Code to Kestrel** using Remote-SSH (the standard "Connect to Host" flow &mdash; open a VS Code window attached to a Kestrel login node).
+2. **Install the extension on the Kestrel side.** Open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), click the `⋯` menu at the top &rarr; **Install from VSIX…**, and select:
+
+    ```
+    /nopt/nrel/apps/cpu_stack/software/openfoam/assistant/vscode-ext/ofa-vscode.vsix
+    ```
+
+    Reload the window when prompted. The extension appears under **SSH: KESTREL** as `ofa-vscode`. To update it later, repeat this step; the same path always holds the latest version.
+3. **(Optional) Choose your allocation.** Open Settings (`Ctrl+,` / `Cmd+,`), search for `ofa.slurm.account`, and enter your project handle. Left empty, one of your accounts is picked automatically.
+
+Each session:
+
+4. **Connect.** Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run **OFA: Connect**. This allocates a GPU node (debug partition, 30 minutes by default; change with `ofa.slurm.partition` and `ofa.slurm.walltime`) and starts `ofa` there. Watch progress with **OFA: Show Logs**.
+5. **Chat.** Open Copilot Chat, open the model picker, and choose any entry under **OnField Assistant (Kestrel)** (e.g. `ofa · code`, `ofa · hpc`, `ofa · openfoam`). Ask mode answers questions; Agent mode can additionally apply edits and run commands.
+6. **Disconnect.** Run **OFA: Disconnect** to release the GPU allocation when you're done.
+
+If the job a window started is still alive after a reload or an SSH reconnect, that window reconnects to it automatically instead of queueing a new one. Each VS Code window manages its own job, so several open windows don't interfere with each other.
+
+**Choosing the model.** The model behind every `ofa · …` entry is set by `ofa.model` in Settings (a drop-down; default `gemma4:31b-it-q8_0`). After changing it, run **OFA: Disconnect** and then **OFA: Connect**. Picking one of the [large multi-GPU models](#large-multi-gpu-models) also starts that model's own server, which takes a few extra minutes the first time.
+
+**If something goes wrong:**
+
+* **"Remote Extension host terminated unexpectedly"** (repeatedly): each Kestrel login node limits every user to 6 GiB of memory, and several VS Code windows on the same login node can exceed it. Close windows you don't need, or connect some of them to a different login node.
+* **`job … is in use by another VS Code window`**: that job belongs to another window; use `ofa` from there, or disconnect it there first.
+* **Jobs you did not expect**: `squeue --me -n ofa-vscode` lists the jobs your windows started; **OFA: Disconnect** in a window releases its job.
+* **Two OnField groups in the model picker**: if you used the older manual setup (`OFA (Kestrel)` in `chatLanguageModels.json`), remove that provider via **Chat: Manage Language Models**; the extension replaces it.
+* **An Agent-mode reply stops right after "Let me …:"**: type *proceed*. Very long chats make this more likely, so start a new chat per task.
+
+**Using a frontier model (LiteLLM) from VS Code.** The extension can drive the same opt-in [LiteLLM gateway](#using-a-frontier-model-via-the-internal-litellm-gateway-optional) instead of a local model, while still applying ofa's local RAG. In VS Code settings (on the Kestrel-remote side) set:
+
+* `ofa.backend` &rarr; `litellm`
+* `ofa.litellm.baseUrl` &rarr; `https://litellm.nlr.gov/v1`
+* `ofa.litellmModel` &rarr; a gateway model id (e.g. `gemini-3.7-flash`; see the LiteLLM web UI for the list)
+
+Then set your per-user key via the Command Palette command **OFA: Set LiteLLM API Key** &mdash; it writes `$OFA_SCRATCH/.ofa_litellm_key` (chmod 600) on the node and is never stored in VS Code settings. Run **OFA: Disconnect** then **OFA: Connect** to apply. As with CLI use, this sends your prompt and retrieved context to the gateway; leave `ofa.backend` at `ollama` (the default) to stay fully local.
+
+### 2. Command line
 
 ```
 module load assistant
 ```
 
 puts `ofa` on `$PATH` (and the `ofa_client` Python module on `$PYTHONPATH`). A GPU is allocated automatically via SLURM the first time you run `ofa` (override the account/partition/walltime with the `OFA_ACCOUNT` / `OFA_PARTITION` / `OFA_WALLTIME` environment variables).
-
-!!! note
-    Full installation notes, the RAG-maintenance playbook, and an in-depth technical writeup live in the project's own docs: [nileshsawant.github.io/onfield-assistant](https://nileshsawant.github.io/onfield-assistant/).
-
-There are five ways to use `ofa`:
-
-### 1. Command line
 
 Run `ofa` with no arguments for an interactive chat, or pass a single quoted prompt for a one-shot answer. A mode flag selects the system prompt + RAG index:
 
@@ -44,7 +86,7 @@ Useful flags (see `ofa --help` for the complete list):
 | Flag | Effect |
 | --- | --- |
 | `--resume` | Reload and continue your previous session. |
-| `--model <id>` | Use a specific model for this run (see `--list-models`). |
+| `--model <id>` | Use a specific model for this run (see [Models](#models)). |
 | `--save <dir>` | Write any files the assistant produces into `<dir>`. |
 | `--fast` | OpenFOAM: skip the multi-file planning stage (single-shot). |
 | `--no-rag` | Skip retrieval; ask the base model directly. |
@@ -66,36 +108,6 @@ Inside an interactive session, type `quit` (or `exit`/`q`) to leave, and use the
 | `save <dir>` | Save the last response into `<dir>`. |
 
 `ofa` remembers durable preferences you state in conversation (e.g. "always use 4-space indentation") across sessions, and auto-compresses long sessions so extended debugging runs don't lose earlier context.
-
-### 2. VS Code Chat
-
-The OnField Assistant VS Code extension puts every `ofa` mode directly in VS Code Copilot Chat's model picker. It handles the SLURM allocation, the compute-node connection, and the API key for you &mdash; there is nothing to configure on your laptop.
-
-Setup, once per machine:
-
-1. **Connect VS Code to Kestrel** using Remote-SSH (the standard "Connect to Host" flow &mdash; open a VS Code window attached to a Kestrel login node).
-2. **Install the extension on the Kestrel side.** Open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), click the `⋯` menu at the top &rarr; **Install from VSIX…**, and select:
-
-    ```
-    /nopt/nrel/apps/cpu_stack/software/openfoam/assistant/vscode-ext/ofa-vscode.vsix
-    ```
-
-    Reload the window when prompted. The extension appears under **SSH: KESTREL** as `ofa-vscode`.
-
-Each session:
-
-3. **Connect.** Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run **OFA: Connect**. This allocates a GPU node and starts the server; watch progress with **OFA: Show Logs**.
-4. **Chat.** Open Copilot Chat, open the model picker, and choose any `ofa · …` entry (e.g. `ofa · code`, `ofa · openfoam`). Ask mode answers questions; Agent mode can additionally apply edits and run commands.
-
-Run **OFA: Disconnect** to release the GPU allocation when you're done. If a previous allocation is still alive, the extension reconnects to it automatically on the next launch.
-
-**Using a frontier model (LiteLLM) from VS Code.** The extension can drive the same opt-in [LiteLLM gateway](#using-a-frontier-model-via-the-internal-litellm-gateway-optional) instead of a local model, while still applying ofa's local RAG. In VS Code settings (on the Kestrel-remote side) set:
-
-* `ofa.backend` &rarr; `litellm`
-* `ofa.litellm.baseUrl` &rarr; `https://litellm.nlr.gov/v1`
-* `ofa.litellmModel` &rarr; a gateway model id (e.g. `gemini-3.7-flash`; see the LiteLLM web UI for the list)
-
-Then set your per-user key via the Command Palette command **OFA: Set LiteLLM API Key** &mdash; it writes `$OFA_SCRATCH/.ofa_litellm_key` (chmod 600) on the node and is never stored in VS Code settings. Run **OFA: Disconnect** then **OFA: Connect** to apply. As with CLI use, this sends your prompt and retrieved context to the gateway; leave `ofa.backend` at `ollama` (the default) to stay fully local.
 
 ### 3. Python (`ofa_client`)
 
@@ -170,28 +182,60 @@ Then just ask `ofa` a question &mdash; from the command line, from VS Code, or t
 
 Supported inputs are text and code files, `.pdf`, and Office `.docx`/`.xlsx`. For scanned or equation-dense PDFs, `ofa` automatically re-reads hard-to-parse pages with the local vision model (rendering each page to an image and transcribing it, including equations) &mdash; on by default, using a vision-capable model such as the default Gemma 4. Your indexed data is stored per-user under `$OFA_SCRATCH` with owner-only permissions and never written to the shared install. Everything stays on Kestrel; as with any `ofa` use, keep in mind that answers (which may quote your indexed content) are returned to whichever client you're using.
 
-### Offline models
+### Models
 
-By default `ofa` runs one of the following open-weight models locally via Ollama on your GPU allocation &mdash; nothing leaves Kestrel. The deployment default is **`gemma4:31b-it-q8_0`**. Switch models per run with `ofa --model <id>`, per session with the `/models` slash command, or globally with the `OFA_MODEL` environment variable; run `ofa --list-models` to see the live list (no GPU needed).
+All of the models below are open-weight models running on Kestrel's own GPU nodes &mdash; nothing leaves Kestrel. The default is **`gemma4:31b-it-q8_0`**. Switch models per run with `ofa --model <id>`, per session with the `/models` slash command, globally with the `OFA_MODEL` environment variable, or in VS Code with the `ofa.model` setting. Run `ofa --list-models` to see the live list (no GPU needed). Context sizes are the limits `ofa` uses (K = 1,024 tokens).
 
-| Model (`--model` id) | Params / notes | Vision | Tools |
-| --- | --- | --- | --- |
-| `gemma4:31b-it-q8_0` | Google Gemma 4, 31B, Q8_0 (~34 GB). **Default.** | ✅ | ✅ |
-| `gemma4:31b` | Google Gemma 4, 31B, Q4_K_M (~19 GB, lighter). | ✅ | ✅ |
-| `gemma4:26b` | Google Gemma 4, 26B. | ✅ | ✅ |
-| `muse-glimmer:30b` | Meta Muse Glimmer, 30B, agentic + vision + thinking (Apache 2.0). | ✅ | ✅ |
-| `nemotron-3.5-lightning:30b-a3b-q8_0` | NVIDIA Nemotron 3.5 Lightning, 30B MoE (3B active), fast agentic + thinking. | ❌ | ✅ |
-| `llama4:scout` | Meta Llama 4 Scout (MoE). | ✅ | ✅ |
-| `llama3.3:70b` | Meta Llama 3.3, 70B dense. | ❌ | ✅ |
-| `granite4:32b-a9b-h` | IBM Granite 4, ~19 GB MoE. | ❌ | ✅ |
-| `gpt-oss:120b` | OpenAI gpt-oss, 116.8B MoE (~5B active, ~65 GB). | ❌ | ✅ |
-| `phi4:14b` | Microsoft phi-4, strong small reasoning model (no tool-calling). | ❌ | ❌ |
+#### Single-GPU models
 
-All of these fit within a single 80 GB H100. `ofa`'s destructive-command safety guards are validated against the two Gemma 4 defaults; other models work but trigger a one-time "untested model" warning at startup.
+These run via Ollama on the one H100 that `ofa` allocates for your session.
+
+| Model (`--model` id) | Params / notes | Context | Vision | Tools |
+| --- | --- | --- | --- | --- |
+| `gemma4:31b-it-q8_0` | Google Gemma 4, 31B, Q8_0 (~34 GB). **Default.** | 256K | ✅ | ✅ |
+| `gemma4:31b` | Google Gemma 4, 31B, Q4_K_M (~19 GB, lighter). | 64K | ✅ | ✅ |
+| `gemma4:26b` | Google Gemma 4, 26B. | 64K | ✅ | ✅ |
+| `muse-glimmer:30b` | Meta Muse Glimmer, 30B, agentic + vision + thinking (Apache 2.0). | 128K | ✅ | ✅ |
+| `nemotron-3.5-bolt:74b-a9b` | NVIDIA Nemotron 3.5 Bolt, 74B hybrid Mamba-MoE (9B active), 2-bit (~24 GB), thinking. Fast: ~136 tokens/s with its built-in draft model. | 256K | ✅ | ✅ |
+| `nemotron-3.5-lightning:30b-a3b-q8_0` | NVIDIA Nemotron 3.5 Lightning, 30B MoE (3B active), fast agentic + thinking. | 1M | ❌ | ✅ |
+| `llama4:scout` | Meta Llama 4 Scout (MoE). | 128K | ✅ | ✅ |
+| `llama3.3:70b` | Meta Llama 3.3, 70B dense. | 32K | ❌ | ✅ |
+| `granite4:32b-a9b-h` | IBM Granite 4, ~19 GB MoE. | 128K | ❌ | ✅ |
+| `gpt-oss:120b` | OpenAI gpt-oss, 116.8B MoE (~5B active, ~65 GB). | 64K | ❌ | ✅ |
+| `phi4:14b` | Microsoft phi-4, strong small reasoning model (no tool-calling). | 16K | ❌ | ❌ |
+
+`ofa`'s destructive-command safety guards are validated against the two Gemma 4 defaults; other models work but trigger a one-time "untested model" warning at startup.
+
+#### Large multi-GPU models
+
+These models are too large for one GPU. You select them exactly like the models above, and `ofa` runs each one on its own [vLLM](https://docs.vllm.ai) server on whole GPU nodes (4 &times; H100 each). RAG, prompts, and tools still run in your normal `ofa` session; only the model itself runs on the extra nodes.
+
+| Model (`--model` id) | Params / notes | GPU nodes | Context | Vision | Tools |
+| --- | --- | --- | --- | --- | --- |
+| `nemotron-3.5-super-vl:120b-a12b` | NVIDIA Nemotron 3.5 Super VL, 120B MoE (12B active), thinking (OpenMDW-1.1). | 1 | 1M | ✅ | ✅ |
+| `trinity-large-thinking:fp8` | Arcee Trinity Large Thinking, FP8, thinking (OpenMDW-1.1). | 2 | 256K | ❌ | ✅ |
+| `inkling-2-small:594b-a17b` | Thinking Machines Inkling 2 Small, 594B MoE (17B active), thinking (Apache 2.0). | 2 | 384K | ✅ | ✅ |
+| `ergo:1.1t-a55b` | Amazon Ergo, 1.1T MoE (55B active), tuned for coding and agentic work, always thinks (Amazon Ergo Open-Weights License). | 4 | 1M | ❌ | ✅ |
+
+```
+ofa --model nemotron-3.5-super-vl:120b-a12b         # 1 GPU node
+ofa --model trinity-large-thinking:fp8 --hpc        # any mode works
+export OFA_MODEL=nemotron-3.5-super-vl:120b-a12b    # or make it your default
+```
+
+What to expect:
+
+* **Starting.** The first time, `ofa` submits a server job named `ofa-vllm-<model>` on the `gpu-h100s` partition, charged to the same account as your session, and shows its progress. It is usually ready 3&ndash;6 minutes after the nodes are granted, but waiting for 2 or 4 free GPU nodes can take much longer on a busy day. Pressing `Ctrl+C` stops waiting but leaves the server starting; run the same command again to connect.
+* **Reuse.** Later sessions &mdash; CLI or VS Code &mdash; reuse your running server instantly. Each model has its own server, so switching models starts another one.
+* **Two jobs.** A session with a large model uses two jobs: the model server and your usual `ofa` (or `ofa-vscode`) job. Exiting `ofa` or **OFA: Disconnect** ends only the second.
+* **Stopping.** The server stops by itself after **60 minutes without requests** (or at its 4-hour walltime). These servers use whole GPU nodes, so please stop one early when you are done: `scancel -n ofa-vllm-<model>`, with `:` replaced by `_` (e.g. `scancel -n ofa-vllm-ergo_1.1t-a55b`). `squeue --me` shows them. Server logs are in `$OFA_SCRATCH/ofa-vllm-logs/`.
+* **Long chats and images.** If a conversation outgrows the model's context, `ofa` says so; start a new chat or switch to a model with a larger context. Text-only models receive a short note in place of any images.
+
+Amazon Ergo comes with an acceptable-use policy (for example, it may not be used by anyone under 18 or to try to circumvent its safety training). Because it needs **4 GPU nodes** per server, start it only when you need it and stop it when done.
 
 ### Using a frontier model via the internal LiteLLM gateway (optional)
 
-By default `ofa` runs **fully locally** (see [Offline models](#offline-models) above) and no data leaves the node. For hard cases you can optionally route the model call to NLR's internal **LiteLLM** gateway (`https://litellm.nlr.gov`) instead of the local model, while `ofa` still applies its local RAG, prompts, and agent loop. This is **opt-in** and needs a per-user key.
+By default `ofa` runs **fully locally** (see [Models](#models) above) and no data leaves the node. For hard cases you can optionally route the model call to NLR's internal **LiteLLM** gateway (`https://litellm.nlr.gov`) instead of the local model, while `ofa` still applies its local RAG, prompts, and agent loop. This is **opt-in** and needs a per-user key.
 
 !!! warning
     Unlike normal (local-only) use, this sends your prompt **and the retrieved RAG context** to the gateway. Don't use it for data you need to keep on-node.
