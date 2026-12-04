@@ -36,11 +36,11 @@ NLR also offers build and module support for additional functionalities such as 
 ## Supported Versions
 NLR offers modules for VASP 5 and VASP 6 on CPUs as well as GPUs on certain systems. See table below for current availability, as well as system specific documentation for more details on running different builds.
 
-|             |    Kestrel    |     Swift     |   Vermilion   |
-| ----------- | ------------- | ------------- | ------------- |
-| VASP 5      |       X       |               |       X       |
-| VASP 6      |       X       |       X       |       X       |
-| VASP 6 GPU  |       X       |       X       |       X       |
+|             |    Kestrel    |
+| ----------- | ------------- |
+| VASP 5      |       X       |
+| VASP 6      |       X       |
+| VASP 6 GPU  |       X       |
 
 
 ## VASP on Kestrel
@@ -209,7 +209,7 @@ GPU nodes can be shared so you may request fewer than all 4 GPUs on a node. When
     
 ### Building VASP on Kestrel
 
-Sample makefiles for vasp5 (cpu version) and vasp6 (cpu and gpu versions) on Kestrel can be found in our [Kestrel Repo](https://github.com/NatLabRockies/HPC/tree/master/kestrel) under the vasp folder.
+Sample Makefiles for VASP can be found on Kestrel at `/nopt/nlr/apps/kestrel-cpu/software/vasp/binaries` (CPU versions) and `/nopt/nlr/apps/kestrel-gpu/software/vasp/binaries` (GPU versions).
 
 !!! tip "Important"
     On Kestrel, any modules you have loaded on the login node will be copied to a compute node, and there are many loaded by default for the cray programming environment. Make sure you are using what you intend to. Please see the [Kestrel Environments](../Systems/Kestrel/Environments/index.md) page for more details on programming environments.
@@ -220,26 +220,27 @@ Sample makefiles for vasp5 (cpu version) and vasp6 (cpu and gpu versions) on Kes
 
 ??? example "Build recommendations for VASP - CPU "
 
-    We recommend building vasp with a full intel toolchain and launching with the cray-mpich-abi at runtime. Additionally, you should build on a compute node so that you have the same architecture as at runtime:
+    We recommend building vasp with a full Intel toolchain. Additionally, you should build on a compute node so that you have the same architecture as at runtime:
 
     ```
     salloc -N 1 -t <time> -A <account>
     ```
     Then, load appropriate modules for your mpi, compilers, and math packages:
     ```
-    module purge
-    module load craype-x86-spr  #specifies sapphire rapids architecture
-    module load intel-oneapi-compilers
-    module load intel-oneapi-mpi
-    module load intel-oneapi-mkl
+    ml restore
+    ml cpe-stack/25.03
+    ml craype-x86-spr
+    ml oneapi
+    ml intel-oneapi-mpi/2021.17.2
+    ml intel-oneapi-mkl/2025.3.1
+    ml intel-oneapi-tbb/2021.10.0
+
+    make DEPS=1 -j32 all
     ```
 
     Sample makefiles for vasp5 and vasp6 on Kestrel can be found in our [Kestrel Repo](https://github.com/NatLabRockies/HPC/tree/master/kestrel) under the vasp folder.
 
 ##### Running your build
-
-!!! tip "Important"
-    We have found that it is optimal to run an Intel toolchain build of VASP using cray-mpich-abi at runtime. Cray-mpich-abi has several dependencies on cray network modules, so the easiest way to load it is to first load ```PrgEnv-intel``` and then swap the default cray-mpich module for the cray-mpich-abi ```module swap cray-mpich cray-mpich-abi```. You must then load your intel compilers and math libraries, and unload cray's libsci. A sample script showing all of this is in the dropdown below.
 
 ??? example "Sample job script: How to run your own build - CPU "
 
@@ -251,14 +252,15 @@ Sample makefiles for vasp5 (cpu version) and vasp6 (cpu and gpu versions) on Kes
     #SBATCH --account=<your-account-name>
     #SBATCH --job-name=<your-job-name>
 
-    # Load cray-mpich-abi and its dependencies within PrgEnv-intel, intel compilers, mkl, and unload cray's libsci
-    module purge
-    module load PrgEnv-intel
-    module load craype-x86-spr
-    module swap cray-mpich cray-mpich-abi
-    module unload cray-libsci
-    module load intel-oneapi-compilers
-    module load intel-oneapi-mkl
+    ml restore
+    ml cpe-stack/25.03
+    ml craype-x86-spr
+    ml oneapi
+    ml intel-oneapi-mpi/2021.17.2
+    ml intel-oneapi-mkl/2025.3.1
+    ml intel-oneapi-tbb/2021.10.0
+	
+	export I_MPI_FABRICS=shm:ofi # Important change from RHEL 8!
 
     export VASP_PATH=/PATH/TO/YOUR/vasp_exe
 
@@ -277,12 +279,15 @@ Sample makefiles for vasp5 (cpu version) and vasp6 (cpu and gpu versions) on Kes
 
     ```
     # Load appropriate modules for your build. For our example these are:
-    ml gcc-stdalone/13.1.0
-    ml PrgEnv-nvhpc/8.5.0
-    ml nvhpc/23.9   #do not use the default nvhpc/24.1
-    ml cray-libsci/23.05.1.4
+    ml restore
+    ml cpe-stack/25.03
+    ml craype-x86-genoa
+    ml PrgEnv-nvidia
+    ml cray-libsci
+    ml cudatoolkit/12.9
+    ml craype-accel-nvidia90
 
-    make DEPS=1 -j8 all
+    make DEPS=1 -j32 all
     ```
 
 ##### Running your build
@@ -293,179 +298,18 @@ Sample makefiles for vasp5 (cpu version) and vasp6 (cpu and gpu versions) on Kes
 
     ```
     # Load modules appropriate for your build. For ours these are:
-    ml gcc-stdalone/13.1.0
-    ml PrgEnv-nvhpc/8.5.0
-    ml nvhpc/23.9   #do not use the default nvhpc/24.1
-    ml cray-libsci/23.05.1.4
+    ml restore
+    ml cpe-stack/25.03
+    ml craype-x86-genoa
+    ml PrgEnv-nvidia
+    ml cray-libsci
+    ml cudatoolkit/12.9
+    ml craype-accel-nvidia90
 
     # Export path to your buid
     export VASP_PATH=/PATH/TO/YOUR/BUILD/bin
 
     srun ${VASP_PATH}/vasp_std &> out
-    ```
-
-## VASP on Swift
-
-#### CPU
-??? example "Sample job script: Swift - VASP 6 CPU (Intel MPI)"
-    
-    ```
-    #!/bin/bash
-    #SBATCH --job-name="benchmark"
-    #SBATCH --account=myaccount
-    #SBATCH --time=4:00:00
-    #SBATCH --ntasks-per-node=64
-    #SBATCH --nodes=1
-
-    #Set --exclusive if you would like to prevent any other jobs from running on the same nodes (including your own)
-    #You will be charged for the full node regardless of the fraction of CPUs/node used
-    #SBATCH --exclusive
-
-    module purge
-
-    #Load Intel MPI VASP build and necessary modules
-    ml vaspintel 
-    ml slurm/21-08-1-1-o2xw5ti 
-    ml gcc/9.4.0-v7mri5d 
-    ml intel-oneapi-compilers/2021.3.0-piz2usr 
-    ml intel-oneapi-mpi/2021.3.0-hcp2lkf 
-    ml intel-oneapi-mkl/2021.3.0-giz47h4
-
-    srun -n 64 vasp_std &> out
-    ```
-
-??? example "Sample job script: Swift - VASP 6 CPU (Open MPI)"
-  
-    ```
-    #!/bin/bash
-    #SBATCH --job-name="benchmark"
-    #SBATCH --account=myaccount
-    #SBATCH --time=4:00:00
-    #SBATCH --ntasks-per-node=64
-    #SBATCH --nodes=1
-
-    #Set --exclusive if you would like to prevent any other jobs from running on the same nodes (including your own)
-    #You will be charged for the full node regardless of the fraction of CPUs/node used
-    #SBATCH --exclusive
-
-    module purge
-
-    #Load OpenMPI VASP build and necessary modules
-    ml vasp 
-    ml slurm/21-08-1-1-o2xw5ti 
-    ml openmpi/4.1.1-6vr2flz
-
-    srun -n 64 vasp_std &> out
-    ```
-
-??? example "Sample job script: Swift - run multiple jobs on the same node(s)"
-  
-    The following script launches two instances of ```srun vasp_std``` on the same node using an array job. Each job will be constricted to 32 cores on the node. 
-    ```
-    #!/bin/bash
-    #SBATCH --job-name="benchmark"
-    #SBATCH --account=myaccount
-    #SBATCH --time=4:00:00
-    #SBATCH --ntasks-per-node=32
-    #SBATCH --nodes=1
-
-    #Set --exclusive=user if you would like to prevent anyone else from running on the same nodes as you
-    #You will be charged for the full node regardless of the fraction of CPUs/node used
-    #SBATCH --exclusive=user
-
-    #Set how many jobs you would like to run at the same time as an array job
-    #In this example, an array of 2 jobs will be run at the same time. This script will be run once for each job.
-    #SBATCH --array=1-2
-
-    #The SLURM_ARRAY_TASK_ID variable can be used to modify the parameters of the distinct jobs in the array.
-    #In the case of array=1-2, the first job will have SLURM_ARRAY_TASK_ID=1, and the second will have SLURM_ARRAY_TASK_ID=2.
-    #For example, you could assign different input files to runs 1 and 2 by storing them in directories input_1 and input_2 and using the following code:
-
-    mkdir run_${SLURM_ARRAY_TASK_ID}
-    cd run_${SLURM_ARRAY_TASK_ID}
-    cp ../input_${SLURM_ARRAY_TASK_ID}/POSCAR .
-    cp ../input_${SLURM_ARRAY_TASK_ID}/POTCAR .
-    cp ../input_${SLURM_ARRAY_TASK_ID}/INCAR .
-    cp ../input_${SLURM_ARRAY_TASK_ID}/KPOINTS .
-
-    #Now load vasp and run the job...
-
-    module purge
-
-    #Load Intel MPI VASP build and necessary modules
-    ml vaspintel 
-    ml slurm/21-08-1-1-o2xw5ti 
-    ml gcc/9.4.0-v7mri5d 
-    ml intel-oneapi-compilers/2021.3.0-piz2usr 
-    ml intel-oneapi-mpi/2021.3.0-hcp2lkf 
-    ml intel-oneapi-mkl/2021.3.0-giz47h4
-
-    srun -n 32 vasp_std &> out
-    ```
-??? example "Sample job script: Swift - run a single job on a node shared with other users"
-
-    The following script launches ```srun vasp_std``` on only 32 cores on a single node. The other 32 cores remain open for other users to use. You will only be charged for half of the node hours. 
-
-    ```
-    #!/bin/bash
-    #SBATCH --job-name="benchmark"
-    #SBATCH --account=myaccount
-    #SBATCH --time=4:00:00
-    #SBATCH --ntasks-per-node=32
-    #SBATCH --nodes=1
-
-    #To make sure that you are only being charged for the CPUs your job is using, set mem=2GB*CPUs/node
-    #--mem sets the memory used per node
-    #SBATCH --mem=64G
-
-    module purge
-
-    #Load Intel MPI VASP build and necessary modules
-    ml vaspintel 
-    ml slurm/21-08-1-1-o2xw5ti 
-    ml gcc/9.4.0-v7mri5d 
-    ml intel-oneapi-compilers/2021.3.0-piz2usr 
-    ml intel-oneapi-mpi/2021.3.0-hcp2lkf 
-    ml intel-oneapi-mkl/2021.3.0-giz47h4
-
-    srun -n 32 vasp_std &> out
-    ```
-
-??? note "Performance Notes"
-    The Intel MPI builds are recommended over the Open MPI builds as they exhibit fastest performance.
-
-    Use at most 64 cores/node. On Swift, each node has 64 physical cores, and each core is subdivided into two virtual cores in a process that is identical to hyperthreading. Because of this, up to 128 cores can be requested from a single Swift node, but each core will only represent half of a physical core. 
-
-    On Swift, VASP is most efficiently run on partially full nodes. 
-
-    Multiple jobs can run on the same nodes on Swift. If you are only using a fraction of a node, other users' jobs could be assigned to the rest of the node, which might deteriorate the performance. Setting "#SBATCH --exclusive" in your run script prevents other users from using the same node as you, but you will be charged the full 5AUs/node, regardless of the number of CPUs/node you are using. 
-
-#### GPU
-
-??? example "Sample job script: Swift - VASP 6 GPU (OpenACC)"
-    ```
-    #!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --partition=gpu
-    #SBATCH --gres=gpu:4
-    #SBATCH --gpu-bind=map_gpu:0,1,2,3
-    #SBATCH --exclusive
-    #SBATCH --time=1:00:00
-    #SBATCH --account=<your-account-name>
-    #SBATCH --job-name=<your-job-name>
-
-    #Load environment and openACC VASP module:
-    module purge
-    . /nopt/nrel/apps/env.sh
-    module use /nopt/nrel/apps/modules
-    module load vasp/openacc
-
-    # Note: environment will soon become default and the module will be able to be loaded with
-    # module purge
-    # module load vasp/openacc
-
-    #Launch vasp using mpirun
-    mpirun -npernode 4 vasp_std &> out
     ```
 
 ## VASP on Gila
@@ -580,16 +424,3 @@ Sample makefiles for vasp5 (cpu version) and vasp6 (cpu and gpu versions) on Kes
 
     Between all VASP versions running on a single node, the Grace Hopper version is the most performant. VASP multi-node jobs can only be run with Intel-MPI, and the performance in that can vary according to the size of the given system. Experimentation may be necessary to run the most optimal multi-node jobs using Intel-MPI.
     
-  
-
-
-
-
-
-
-
-
-
-
-
-

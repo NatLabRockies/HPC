@@ -60,7 +60,7 @@ To build an image from the above Dockerfile (we will call it "simple_python3"), 
 docker build . -t simple_python3 --platform=linux/amd64
 ```
 
-It is important to note that without the `--platform` option, `docker build` will create an image that matches your local machine's CPU chip architecture by default. If you have a machine running on `x86-64`/`amd64`, the container's architecture will be compatible NLR's HPC systems. If your computer does not use chips like these (such as if you have a Mac computer that runs on "Apple Silicon", which uses `arm64`), your image's architecture will *not* match what is found on NLR's HPC systems, causing performance degradation of its containers (at best) or fatal errors (at worst) during runtime on Kestrel, Swift, or Vermillion. Regardless of your local machine, as a best practice, you should explicitly specify your image's desired platform during buildtime with `--platform=linux/amd64` to ensure compatibility on NLR's HPC systems.
+It is important to note that without the `--platform` option, `docker build` will create an image that matches your local machine's CPU chip architecture by default. If you have a machine running on `x86-64`/`amd64`, the container's architecture will be compatible NLR's HPC systems. If your computer does not use chips like these (such as if you have a Mac computer that runs on "Apple Silicon", which uses `arm64`), your image's architecture will *not* match what is found on NLR's HPC systems, causing performance degradation of its containers (at best) or fatal errors (at worst) during runtime on Kestrel. Regardless of your local machine, as a best practice, you should explicitly specify your image's desired platform during buildtime with `--platform=linux/amd64` to ensure compatibility on NLR's HPC systems.
 
 #### 2. Export Docker image to .tar
 
@@ -124,7 +124,7 @@ Once this finishes, you can invoke the container with `apptainer exec simple_pyt
 /usr/bin/python3
 ```
 
-However, the `apt-get install python3` command in the Dockerfile should have installed the most up-to-date Python3 library from Ubuntu's package manager, which is 3.10.12 at the time this is written. By contrast, the Python3 library installed on the host is older (version 3.6.8). In this way, we can confirm that the `python3` executed with `apptainer exec ...` is indeed originating from `simple_python3.sif`:
+However, the `apt-get install python3` command in the Dockerfile should have installed the most up-to-date Python3 library from Ubuntu's package manager, which is 3.14.4 at the time this is written. By contrast, the Python3 library installed on the host is older (version 3.6.8). In this way, we can confirm that the `python3` executed with `apptainer exec ...` is indeed originating from `simple_python3.sif`:
 
 ```
 # host Python3
@@ -133,14 +133,14 @@ Python 3.6.8
 
 # container Python3
 [USERNAME@COMPUTE_NODE USERNAME]$ apptainer exec simple_python3.sif python3 --version
-Python 3.10.12
+Python 3.14.4
 ```
 
 For more specific information on and best practices for using Apptainer on NLR's HPC systems, please refer to its [dedicated documentation page](./apptainer.md).
 
-#### 5. A more involved Dockerfile example (CUDA 12.4)
+#### 5. A more involved Dockerfile example (CUDA 13.2)
 
-For an example of an image you can build to provide everything needed for CUDA v.12.4, please refer to this [Dockerfile](https://github.com/NatLabRockies/HPC/blob/master/docker-examples/cuda-12.4/Dockerfile).
+For an example of an image you can build to provide everything needed for CUDA v.13.2, please refer to this [Dockerfile](https://github.com/NatLabRockies/HPC/blob/master/docker-examples/cuda-13.2/Dockerfile).
 
 ### Using Apptainer as build alternatives to Docker
 
