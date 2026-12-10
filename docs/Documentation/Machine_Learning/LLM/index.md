@@ -263,47 +263,135 @@ ofa --litellm --amrex
 
 ## OpenCode
 
-[OpenCode](https://opencode.ai) is a terminal-native, open-source AI coding agent (also available as a desktop app / IDE extension). NLR's build is enabled to communicate with two kinds of models:
+[OpenCode](https://opencode.ai) is a terminal-native, open-source AI coding agent (also available as a desktop app / IDE extension). OpenCode is available to NLR HPC users via the `opencode` module on Kestrel, which is configured to communicate with two collections of open weight models:
 
-* **ServeAI Gateway**: NLR-managed [HALO models](https://pages.github.nrel.gov/HALO/halo-docs/) hosted centrally on OpenStack, with no personal GPU allocation required. OpenCode currently supports access to Devstral 2 123B, GPT-OSS 120B, Gemma 4 31B, Nemotron 3 Super 120B, and Nemotron 3 Nano 30B, all with tool-calling enabled.
-* **Local Node Model**: models you run yourself via Ollama on a GPU allocation (`gpt-oss:120b`, `gemma4:31b`, `muse-glimmer:30b`), reached at `$OLLAMA_HOST` (which dynamically sets the access port by default). These models are each able to easily fit within the memory constraints of a single 80GB H100 GPU for local inference.
+* **NLR HALO Models** (`nlr-halo`): NLR-managed [HALO models](https://pages.github.nrel.gov/HALO/halo-docs/) hosted centrally on OpenStack within NLR's datacenter. Kestrel's `opencode` module currently supports access to the HALO-hosted models Laguna S 2.1, Devstral 2 123B, GPT-OSS 120B, Gemma 4 31B, Nemotron 3 Super 120B, and Nemotron 3 Nano 30B, all with tool-calling enabled.
+* **Local Ollama Models** (`local-ollama`): models you run yourself via Ollama as part of a GPU job. Currently supported models include `laguna-xs-2.1`, `gpt-oss:120b`, and `gemma4:31b`, which are each able to easily fit within the memory constraints of a single 80GB H100 GPU for local inference.
 
 !!! note
-    OpenCode's Kestrel rules instruct it to warn you if it is about to run a local-Ollama model from a login node &mdash; that workload needs a GPU job (`salloc`/`sbatch`), not the shared login node itself. Only ServeAI Gateway models can be used through OpenCode on login nodes.
+    OpenCode's Kestrel rules instruct it to warn you if it is about to run a local Ollama model from a login node (and since no Ollama server is available on the login nodes, the endpoint could not be connected to anyway). Instead, that workload requires a GPU job with at least one GPU available (via `salloc`/`sbatch`), not the shared login node itself. Only NLR HALO models can be used through OpenCode on login nodes.
 
 ### Running OpenCode on Kestrel
 
-After loading the module, run `opencode models <provider>` on a login node to see the LLMs available to use in OpenCode, where `<provider>` can be one of `local-ollama`  (which can be directly run on a Kestrel GPU compute node by any user) or `serveai` (one of the NLR-internal [HALO models](https://pages.github.nrel.gov/HALO/halo-docs/)).
+The `opencode` module is only available on Kestrel's GPU nodes. OpenCode is not currently available on CPU nodes:
+
+```
+$ ssh kestrel-gpu.hpc.nlr.gov
+$ module load opencode
+$ opencode
+```
+
+!!! warning
+    As of 10 December 2026, a known bug exists on `kl5` that prevents users from launching any container (which includes `opencode`) on the login node. Kestrel users should instead connect to HALO models on `kl6` until this issue is resolved.
+
+After loading the module, run `opencode models` to see the most up-to-date list of LLMs available to use in OpenCode:
+
+```
+$ opencode models
+[ ... ]
+local-ollama/gemma4:31b
+local-ollama/gpt-oss:120b
+local-ollama/laguna-xs-2.1
+nlr-halo/laguna-s/poolside/laguna-s-2.1
+nlr-halo/trtllm-nano-gh200/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8
+nlr-halo/vllm-devstral/mistralai/Devstral-2-123B-Instruct-2512
+nlr-halo/vllm-gemma-4/google/gemma-4-31b-it
+nlr-halo/vllm-gpt-oss/openai/gpt-oss-120b
+nlr-halo/vllm-nemotron-3-super/nvidia/nemotron-3-super
+```
+
+In the above output, each available model is prefixed with the serving provider, which is one of `local-ollama` (which can be directly run on a Kestrel GPU compute node) or `nlr-halo` (one of the NLR-managed [HALO models](https://pages.github.nlr.gov/HALO/halo-docs/)).
 
 Each time you load the module, it generates a per-user config at `~/.cache/opencode/opencode.json` with both providers above pre-wired and a conservative [default permission policy](#safety-and-permissions-considerations). This configuration file is generated upon each launch so that the user is always provided the most up-to-date list of supported LLMs to access. Additionally, when running [node-local models](#compute-node-access-node-local-model-serving-and-halo-models), when OpenCode is launched, the configuration file is automatically updated with an available port through which Ollama may use for serving. 
 
-Ongoing work aims to integrate the OpenCode module with `ofa` as a provider, which would give you the entire `ofa` mode family alongside OpenCode's built-in providers in the same model picker.
+Ongoing work aims to integrate the OpenCode module with `ofa` as a provider, which would give you the entire `ofa` model family alongside OpenCode's built-in providers in the same model picker.
 
-#### Login node access: HALO models only
+#### Running OpenCode on Login Nodes and within Interactive Jobs
 
-`module load opencode` is only available on Kestrel's GPU login node that runs [RHEL9](../../../RHEL9_upgrade/index.md) (i.e., `kl5`). OpenCode is not available on CPU nodes or any RHEL8 nodes:
+OpenCode can be launched with varying degrees of interactivity on login nodes and within interactive jobs on compute nodes. 
 
+!!! Note
+    Kestrel users are **strongly encouraged** to run OpenCode on compute nodes instead of login nodes whenever possible.
+    
+    Although `local-ollama` (i.e., node-local) models may appear in the "Recent" list, attempting to connect to them on a login node will fail with an error. Usage of OpenCode on a login node is restricted to connecting to models from the `nlr-halo` provider.
+
+
+##### Interactive Prompting via the Terminal User Interface (TUI)
+
+OpenCode can be used interactively via its built-in terminal user interface (TUI) by simply lauching the command `opencode`. Once inside of the TUI, you can type `/` in the interactive prompt, which will allow you to configure a variety of options for the session such as the `agent` ("build" or "plan"), the `model`, `automation` definitions, etc. 
+
+This example reflects requesting an interactive debug job for one hour to launch the `local-ollama/laguna-xs-2.1` model via OpenCode's TUI on a single H100 device:
+
+```{bash}
+[local computer] $ ssh kestrel-gpu.hpc.nlr.gov
+[USER@kl6 agent-tests] GPU $ salloc -A <project-handle> -p debug -t 01:00:00 -c 32 -n 1 --mem=85G --gres=gpu:1
+[USER@x3100c0s5b0n0 agent-tests] GPU $ module load opencode
+[USER@x3100c0s5b0n0 agent-tests] GPU $ opencode --model local-ollama/laguna-xs-2.1
 ```
-ssh kl5.hpc.nlr.gov
-module load opencode
-opencode
+
+This example launches OpenCode's TUI on a GPU login node to connect to the Laguna S 2.1 model provided by NLR HALO:
+
+```{bash}
+[local computer] $ ssh kestrel-gpu.hpc.nlr.gov
+[USER@kl6 agent-tests] GPU $ module load opencode
+opencode --model nlr-halo/laguna-s/poolside/laguna-s-2.1
+```
+##### One-Shot Prompting via the Command Line
+
+OpenCode can also be supplied with a single prompt directly on the command line. This is achieved via `opencode run "<prompt>" --model "<model>"`. The example below reflects prompting the `local-ollama/laguna-xs-2.1` directly on a Kestrel GPU node within an interactive job:
+
+```{bash}
+[USER@x3100c0s5b0n0 agent-tests] GPU $ opencode run "What are the contents of this folder?" --model local-ollama/laguna-xs-2.1
+🕰️  [2026-12-04 17:03:52] 🏃 Running OpenCode on a compute node
+🕰️  [2026-12-04 17:03:52] ℹ️  Ollama server is already running on port 58499 (http://127.0.0.1:58499)
+
+> build · laguna-xs-2.1
+I'll check the contents of the current working directory for you.
+→ Read .
+> build · laguna-xs-2.1
+The current folder contains:
+
+**AGENTS.md** - This is the main instructions file that tells OpenCode how to behave in this directory. Looking at the working directory path `/projects/esifapps/mselensk/hpc-software/opencode/agent-tests`, it appears to be a special test directory for OpenCode agent functionality.
+
+The AGENTS.md file contains important instructions including:
+- Using `lfs find` instead of `find` (since this system uses Lustre filesystem)
+- Information about the working directory being a test area for OpenCode agents
+
+Would you like me to read the contents of the AGENTS.md file for more details, or is there something specific you'd like to know about this folder?
 ```
 
-After launching `opencode`, users may type `/models` in the interactive prompt to see the available models. Although `Ollama` (i.e., node-local) models may appear in the "Recent" list, attempting to connect to them on a login node will fail with an error. Only `ServeAI Gateway` provider models are usable when launching OpenCode from a login node.
+#### Running OpenCode within Batch Jobs
 
-!!! note
-    Users are encouraged to use OpenCode on compute nodes instead of login nodes whenever possible.
+[One-shot prompting](#one-shot-prompting-via-the-command-line) can also be performed within a batch job submitted to Slurm.
 
-#### Compute node access: Node-local model serving and HALO models
+??? example "OpenCode Slurm script"
 
-This example reflects requesting an interactive debug job for one hour to launch the `muse-glimmer:30b` model via OpenCode on a single H100 device:
+    This example Slurm script requests one-quarter of a Kestrel GPU node to run `local-ollama/laguna-xs-2.1` on a single H100 device.
 
-```
-ssh kl5.hpc.nlr.gov
-salloc -A <project-handle> -p debug -t 01:00:00 -c 32 -n 1 --mem=85G --gres=gpu:1
-module load opencode
-opencode --model muse-glimmer:30b
-```
+    ```{bash}
+    #!/bin/bash
+    #SBATCH -A hpcapps
+    #SBATCH -p debug
+    #SBATCH -t 00:10:00
+    #SBATCH --gres=gpu:1
+    #SBATCH --mem=85G
+    #SBATCH -N 1
+    #SBATCH -n 1
+    #SBATCH -c 32
+    #SBATCH --job-name=opencode
+    #SBATCH -o %x-%j.log
+
+    ml restore
+    ml opencode
+
+    opencode run "What are the contents of this folder?" --model local-ollama/laguna-xs-2.1
+    ```
+
+### Useful tidbits
+
+- **Project-level instructions**: Write an [`AGENTS.md` file](https://opencode.ai/docs/instructions/) in the folder from which you launch OpenCode to define project-level instructions for the agent.
+- **Prompt history**: The file `/home/${USER}/.local/state/opencode/prompt-history.jsonl` will log every one of your OpenCode prompts on Kestrel. 
+- **Usage history summary**: Run `opencode stats`, which calls `/home/${USER}/.local/share/opencode/opencode.db`. Note that this `.db` file can get quite large depending on your usage of OpenCode. Run `opencode stats --help` for more information about this tool.
 
 ### Safety and permissions considerations
 
