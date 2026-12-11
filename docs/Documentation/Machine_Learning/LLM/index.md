@@ -370,7 +370,7 @@ Would you like me to read the contents of the AGENTS.md file for more details, o
 
     ```{bash}
     #!/bin/bash
-    #SBATCH -A hpcapps
+    #SBATCH -A <allocation handle>
     #SBATCH -p debug
     #SBATCH -t 00:10:00
     #SBATCH --gres=gpu:1
