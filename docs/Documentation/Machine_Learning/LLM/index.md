@@ -6,7 +6,7 @@ parent: Machine Learning
 
 # Large Language Model (LLM) Assistants
 
-Kestrel hosts two locally-served LLM-based assistants for coding and HPC-support workflows. Both run open-weight models on Kestrel's own GPU nodes, so no code or data leaves NLR: **[OnField Assistant (`ofa`)](#onfield-assistant-ofa)**, a retrieval-augmented assistant built and maintained in-house and tuned for OpenFOAM/AMReX/MARBLES/VASP/HPC-support workflows, and **[OpenCode](#OpenCode)**, a general-purpose terminal coding agent that can also reach NLR's centrally-hosted ServeAI Gateway models.
+Kestrel hosts two locally-served LLM-based assistants for coding and HPC-support workflows. Both run open-weight models on Kestrel's own GPU nodes, so no code or data leaves NLR: **[OnField Assistant (`ofa`)](#onfield-assistant-ofa)**, a retrieval-augmented assistant built and maintained in-house and tuned for OpenFOAM/AMReX/MARBLES/VASP/HPC-support workflows, and **[OpenCode](#OpenCode)**, a general-purpose terminal coding agent that can also reach NLR's centrally-hosted [HALO models](https://pages.github.nlr.gov/HALO/halo-docs/#use-halo-with-a-harness).
 
 ## OnField Assistant (`ofa`)
 
@@ -263,7 +263,7 @@ ofa --litellm --amrex
 
 ## OpenCode
 
-[OpenCode](https://opencode.ai) is a terminal-native, open-source AI coding agent (also available as a desktop app / IDE extension). OpenCode is available to NLR HPC users via the `opencode` module on Kestrel, which is configured to communicate with two collections of open weight models:
+[OpenCode](https://opencode.ai) is a terminal-native, open-source coding agent (also available as a desktop app / IDE extension). OpenCode is available to NLR HPC users via the `opencode` module on Kestrel, which is configured to communicate with two collections of open weight models:
 
 * **NLR HALO Models** (`nlr-halo`): NLR-managed [HALO models](https://pages.github.nrel.gov/HALO/halo-docs/) hosted centrally on OpenStack within NLR's datacenter. Kestrel's `opencode` module currently supports access to the HALO-hosted models Laguna S 2.1, Devstral 2 123B, GPT-OSS 120B, Gemma 4 31B, Nemotron 3 Super 120B, and Nemotron 3 Nano 30B, all with tool-calling enabled.
 * **Local Ollama Models** (`local-ollama`): models you run yourself via Ollama as part of a GPU job. Currently supported models include `laguna-xs-2.1`, `gpt-oss:120b`, and `gemma4:31b`, which are each able to easily fit within the memory constraints of a single 80GB H100 GPU for local inference.
