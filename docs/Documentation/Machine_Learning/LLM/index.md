@@ -318,7 +318,7 @@ OpenCode can be launched with varying degrees of interactivity on login nodes an
 
 ##### Interactive Prompting via the Terminal User Interface (TUI)
 
-OpenCode can be used interactively via its built-in terminal user interface (TUI) by simply lauching the command `opencode`. Once inside of the TUI, you can type `/` in the interactive prompt, which will allow you to configure a variety of options for the session such as the `agent` ("build" or "plan"), the `model`, `automation` definitions, etc. 
+OpenCode can be used interactively via its built-in terminal user interface (TUI) by simply launching the command `opencode`. Once inside of the TUI, you can type `/` in the interactive prompt, which will allow you to configure a variety of options for the session such as the `agent` ("build" or "plan"), the `model`, `automation` definitions, etc. 
 
 This example reflects requesting an interactive debug job for one hour to launch the `local-ollama/laguna-xs-2.1` model via OpenCode's TUI on a single H100 device:
 
