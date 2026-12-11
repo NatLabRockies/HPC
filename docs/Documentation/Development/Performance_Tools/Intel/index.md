@@ -125,7 +125,7 @@
 **Before you begin, please make sure that your application is compiled with the debug flag (-g), to enable profiling and debugging.**
 
 !!! warning "`$TMPDIR` on Kestrel"
-	On most Kestrel compute nodes, `$TMPDIR` is writes to the RAM rather than a local disk, so writing a lot of data to it can cause an out-of-memory error. When using the oneAPI tools above, set `TMPDIR` to `/scratch/$USER` (as in the example script) or request nodes with local storage. See [Local Storage](../../../Managing_Data/localstorage.md) for details.
+	On most Kestrel compute nodes, `$TMPDIR` writes to RAM rather than a local disk, so writing a lot of data to it can cause an out-of-memory error. When using the oneAPI tools above, set `TMPDIR` to `/scratch/$USER` (as in the example script) or request nodes with local storage. See [Local Storage](../../../Managing_Data/localstorage.md) for details.
 
 !!! tip "Loading the tools"
 	All of the oneAPI performance tools above require the `oneapi` toolchain module to be loaded first (`module reset; module load oneapi/2025.3.1`) before the tool-specific module (e.g., `intel-oneapi-vtune`) becomes visible. Use `module spider intel-oneapi-vtune` to confirm the exact version available.
