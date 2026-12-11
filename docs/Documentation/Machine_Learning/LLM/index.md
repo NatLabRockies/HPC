@@ -269,7 +269,7 @@ ofa --litellm --amrex
 * **Local Ollama Models** (`local-ollama`): models you run yourself via Ollama as part of a GPU job. Currently supported models include `laguna-xs-2.1`, `gpt-oss:120b`, and `gemma4:31b`, which are each able to easily fit within the memory constraints of a single 80GB H100 GPU for local inference.
 
 !!! note
-    OpenCode's Kestrel rules instruct it to warn you if it is about to run a local Ollama model from a login node (and since no Ollama server is available on the login nodes, the endpoint could not be connected to anyway). Instead, that workload requires a GPU job with at least one GPU available (via `salloc`/`sbatch`), not the shared login node itself. Only NLR HALO models can be used through OpenCode on login nodes.
+    OpenCode's Kestrel rules instruct it to warn you if it is about to run a local Ollama model from a login node (and since no Ollama server is available on the login nodes, the endpoint could not be connected to anyway). Instead, that workload requires a GPU job with at least one GPU available (via `salloc`/`sbatch`). Only NLR HALO models can be used through OpenCode on login nodes.
 
 ### Running OpenCode on Kestrel
 
