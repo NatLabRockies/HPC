@@ -198,6 +198,7 @@ These run via Ollama on the one H100 that `ofa` allocates for your session.
 | `muse-glimmer:30b` | Meta Muse Glimmer, 30B, agentic + vision + thinking (Apache 2.0). | 128K | ✅ | ✅ |
 | `nemotron-3.5-bolt:74b-a9b` | NVIDIA Nemotron 3.5 Bolt, 74B hybrid Mamba-MoE (9B active), 2-bit (~24 GB), thinking. Fast: ~136 tokens/s with its built-in draft model. | 256K | ✅ | ✅ |
 | `nemotron-3.5-lightning:30b-a3b-q8_0` | NVIDIA Nemotron 3.5 Lightning, 30B MoE (3B active), fast agentic + thinking. | 1M | ❌ | ✅ |
+| `laguna-xs-2.1:q8_0` | Poolside Laguna XS 2.1, 33B MoE (3B active), Q8_0 (~36 GB), agentic coding + thinking (OpenMDW-1.1). Fast: ~120–160 tokens/s. | 256K | ❌ | ✅ |
 | `llama4:scout` | Meta Llama 4 Scout (MoE). | 128K | ✅ | ✅ |
 | `llama3.3:70b` | Meta Llama 3.3, 70B dense. | 32K | ❌ | ✅ |
 | `granite4:32b-a9b-h` | IBM Granite 4, ~19 GB MoE. | 128K | ❌ | ✅ |
@@ -216,6 +217,7 @@ These models are too large for one GPU. You select them exactly like the models 
 | `trinity-large-thinking:fp8` | Arcee Trinity Large Thinking, FP8, thinking (OpenMDW-1.1). | 2 | 256K | ❌ | ✅ |
 | `inkling-2-small:594b-a17b` | Thinking Machines Inkling 2 Small, 594B MoE (17B active), thinking (Apache 2.0). | 2 | 384K | ✅ | ✅ |
 | `ergo:1.1t-a55b` | Amazon Ergo, 1.1T MoE (55B active), tuned for coding and agentic work, always thinks (Amazon Ergo Open-Weights License). | 4 | 1M | ❌ | ✅ |
+| `laguna-s-2.1:118b-a8b` | Poolside Laguna S 2.1, 118B MoE (8B active), FP8, agentic coding + thinking (OpenMDW-1.1). Fast: ~215 tokens/s. | 1 | 1M | ❌ | ✅ |
 
 ```
 ofa --model nemotron-3.5-super-vl:120b-a12b         # 1 GPU node
