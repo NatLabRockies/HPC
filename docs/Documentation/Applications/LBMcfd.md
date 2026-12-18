@@ -96,7 +96,7 @@ Results can be viewed in [ParaView](../Viz_Analytics/paraview.md) or [VisIT](../
 ### M-Star
 
 !!! Warning
-	Please close the application when not actively using it. The license of this product allows only one user at a time.
+	Please close the application when not actively using it. The license of this product allows only one user at a time. The batch job scipt use `-L mstar@slurmdb` to wait for a license to be available. Interactive GUI usage does not need `-L mstar@slurmdb` in salloc since a license is not required to setup a case, it is only required in the final step to run the LBM solver. The GUI displays availability status of licenses. 
 
 #### GUI single node
 The M-Star GUI can be accessed though a [FastX virtual desktop](../Viz_Analytics/virtualgl_fastx.md). M-Star is a resource intensive application whose backend uses Cuda aware OpenMPI to utilize multiple GPUs for computation. The application should always be run on a dedicated compute node while you can interact with the GUI through a FastX session. The steps to use M-Star are as follows:
@@ -139,6 +139,7 @@ Typical command line usage would involve submitting the task as a [batch job](..
 ```
 #!/bin/bash
 #SBATCH --account=<projectname>
+#SBATCH -L mstar@slurmdb
 #SBATCH --time=00:30:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=64
