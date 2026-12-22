@@ -97,7 +97,7 @@ To run the script on a compute node, create the file helloWorld.sb:
     #SBATCH --account=<account_string>
 
     # load modules
-    module purge
+    module reset
     module load matlab
 
     # define an environment variable for the MATLAB script and output
@@ -222,7 +222,7 @@ Finally, create the batch script stiffODE.sb:
     #SBATCH --account=<account_string>
 
     # load modules
-    module purge
+    module reset
     module load matlab
 
     # define environment variables for MATLAB script and output
