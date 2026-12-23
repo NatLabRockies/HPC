@@ -195,7 +195,7 @@ These run via Ollama on the one H100 that `ofa` allocates for your session.
 | `gemma4:31b-it-q8_0` | Google Gemma 4, 31B, Q8_0 (~34 GB). **Default.** | 256K | ✅ | ✅ |
 | `gemma4:31b` | Google Gemma 4, 31B, Q4_K_M (~19 GB, lighter). | 64K | ✅ | ✅ |
 | `gemma4:26b` | Google Gemma 4, 26B. | 64K | ✅ | ✅ |
-| `muse-glimmer:30b` | Meta Muse Glimmer, 30B, agentic + vision + thinking (Apache 2.0). | 128K | ✅ | ✅ |
+| `muse-glimmer-1.5:30b` | Meta Muse Glimmer 1.5, 30B dense, agentic + coding + vision + thinking (Apache 2.0). Fast: ~230 tokens/s with its built-in draft model. | 1M | ✅ | ✅ |
 | `nemotron-3.5-bolt:74b-a9b` | NVIDIA Nemotron 3.5 Bolt, 74B hybrid Mamba-MoE (9B active), 2-bit (~24 GB), thinking. Fast: ~136 tokens/s with its built-in draft model. | 256K | ✅ | ✅ |
 | `nemotron-3.5-lightning:30b-a3b-q8_0` | NVIDIA Nemotron 3.5 Lightning, 30B MoE (3B active), fast agentic + thinking. | 1M | ❌ | ✅ |
 | `laguna-xs-2.1:q8_0` | Poolside Laguna XS 2.1, 33B MoE (3B active), Q8_0 (~36 GB), agentic coding + thinking (OpenMDW-1.1). Fast: ~120–160 tokens/s. | 256K | ❌ | ✅ |
