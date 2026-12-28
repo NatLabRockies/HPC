@@ -38,7 +38,7 @@ To install either PyTorch or TensorFlow for use with GPUs on Kestrel via Anacond
 
 ## PyTorch
 
-### Installing PyTorch (CPU)
+### Installing PyTorch on Kestrel (CPU)
 
 To begin, we will outline basic steps for building a simple CPU-based conda environment for PyTorch. First, load the anaconda module and create a new conda environment:
 ```
@@ -56,46 +56,15 @@ conda install pytorch torchvision torchaudio cpuonly -c pytorch
 ```
 Answer yes to proceed, and you should be up and running with PyTorch! The [PyTorch](https://pytorch.org/) webpage has great resources for getting started, including resources on [learning the basics](https://pytorch.org/tutorials/beginner/basics/intro.html) and [PyTorch recipes](https://pytorch.org/tutorials/recipes/recipes_index.html).
 
-### Installing PyTorch (GPU)
+### Installing PyTorch on Kestrel (GPU)
 
-Kestrel users are **strongly recommended to use the pre-built `pytorch` modules** directly or build from them based on the instructions below, depending on which [OS your target node is using](../../RHEL9_upgrade/index.md):
+Kestrel users are **strongly recommended to use the pre-built `pytorch` modules** directly or build from them based on the instructions below.
 
 #### Pre-built PyTorch GPU module
 
-??? example "RHEL8: Pre-built pytorch/2.10.0 module"
+??? example "Pre-built pytorch/2.12.0 module"
 
-    A pre-built `pytorch` module is available on Kestrel as an experimental alternative to the conda-unpack based approach below. It provides PyTorch 2.10.0 with CUDA 12.4, NCCL 2.23.4, and Python 3.11. It is for **GPU nodes only**.
-
-    Load it with:
-    ```
-    module load pytorch
-    ```
-
-    which will print usage instructions:
-    ```
-    PyTorch 2.10.0 loaded (CUDA 12.4 | NCCL 2.23.4 | Python 3.11 | H100/sm_90 only)
-
-    No extra packages needed? Use directly:
-      python3 your_script.py
-
-    Option 1 — venv (recommended when you need extra pip packages):
-      python3 -m venv /scratch/$USER/myenv --system-site-packages
-      source /scratch/$USER/myenv/bin/activate
-      pip install <your-packages>
-
-    Option 2 — conda env (only when you need non-Python deps like compiled libs or tools):
-      conda create -p ~/myenv <non-python-deps>
-      conda activate ~/myenv
-      $PYTORCH_PYTHON \
-          -m venv ~/myenv/pyenv --system-site-packages
-      source ~/myenv/pyenv/bin/activate
-      pip install <your-packages>
-      NOTE: do NOT 'conda install' Python packages — use the venv pip instead.
-    ```
-
-??? example "RHEL9: Pre-built pytorch/2.12.0 module"
-
-    Several versions of pre-built `pytorch` modules are available on [Kestrel RHEL9 nodes](../../RHEL9_upgrade/index.md). The default version provides PyTorch 2.12.0 with CUDA 13.2, NCCL 2.27.7, and Python 3.12. It is for **GPU nodes only**.
+    Several versions of pre-built `pytorch` modules are available on Kestrel. The default version provides PyTorch 2.12.0 with CUDA 13.2, NCCL 2.27.7, and Python 3.12. It is for **GPU nodes only**.
 
     Load it with:
     ```
@@ -135,10 +104,54 @@ Users can also install PyTorch in an activated python environment using the stan
 ??? example "Installing PyTorch using pip"
 	```pip3 install torch torchvision torchaudio```
 
-### PyTorch Example
-Below we present a simple convolutional neural network example for getting started using PyTorch with Kestrel GPUs. The original, more detailed version of this example can be found in the pytorch tutorials repo [here](https://github.com/pytorch/tutorials/blob/main/beginner_source/blitz/cifar10_tutorial.py).
+### Installing PyTorch on Gila
 
-??? example "CIFAR10 example"
+The [Gila](../Systems/Gila/index.md) cluster hosts two types of accelerator nodes. Although both types use GPU drivers compatible with `cuda/13.1`, critically, they differ in their overall chip architecture: 
+
+1. NVIDIA A100 GPUs with Intel Xeon Icelake CPUs nodes (`x86`)
+2. NVIDIA Grace Hopper nodes (`arm`)
+
+!!! Note 
+    Python/conda environments built on Gila will only work for **either** `x86` or `arm` architectures depending on which node was used to create them. In other words, an environment created on an `x86`-based node hosting A100s would *not* be expected to work on an `arm`-based Grace Hopper node (and vice versa). This is generally true for all software managed on Gila. As such, always ensure you are using an environment that was created on the same node architecture you plan to run it on.
+
+Regardless of architecture, installing an accelerated version PyTorch on Gila is straightforward; simply load the `cuda` and `miniforge3` modules and pass the appropriate `index-url` to use cuda 13+ wheels. This example reflects a minimal arm-based environment that starts with `python` and the `numpy` package. Note that in this example, a project's `.conda-envs` folder is assumed to be organized to include `arm` and `x86` subfolders to distinguish environments created for the two different types of architectures:
+
+??? example "Creating an arm-based PyTorch environment for Grace Hopper nodes on Gila"
+    ```
+    # Connect to the arm login node
+    ssh gila-arm.hpc.nlr.gov
+    
+    # Request partial Grace Hopper node for 15 minutes to create arm-based environment
+    # Replace <allocation handle> accordingly
+    salloc -A <allocation handle> -p gh -t 00:15:00 --mem-per-cpu=2G -n 1 -c 8 --gres=gpu:1
+
+    # Define location for PyTorch environment (don't forget to replace <allocation handle>!)
+    EXAMPLE_TORCH_ENV=/projects/<allocation handle>/.conda-envs/arm/torch-test-env
+
+    # Load modules, create env, and use pip to install torch into it
+    ml cuda/13.1 miniforge3
+    mamba create --prefix=$EXAMPLE_TORCH_ENV python numpy -y
+    conda activate $EXAMPLE_TORCH_ENV
+    pip install torch --index-url https://download.pytorch.org/whl/cu130
+    ```
+
+### PyTorch Examples
+
+??? example "CIFAR10 example (single-node only)"
+    This is a simple convolutional neural network example for getting started using PyTorch on a single Kestrel GPU node. The original, more detailed version of this example can be found in the [PyTorch tutorials repo](https://github.com/pytorch/tutorials/blob/main/beginner_source/blitz/cifar10_tutorial.py). Running this example assumes that you have created a new Python environment inherited from PyTorch module on Kestrel with the `pillow` package installed via the following steps:
+
+    ```bash
+    salloc -A <project-handle> -p debug -t 04:00:00 --mem=80G --gres=gpu:1 -c 32 --ntasks-per-node 1 -N 1
+    ml pytorch
+    python3 -m venv ./cifar-env --system-site-packages
+    source ./cifar-env/bin/activate
+    pip install pillow
+    srun python cifar.py
+    ```
+
+    **Note:** Currently, this code will run on a single GPU, specifically the GPU denoted ```cuda:0```. To use multiple GPUs within a node via data parallelism, uncomment the two lines above the ```net.to(device)``` command. Furthermore, use of multiple GPUs require requesting multiple GPUs for the batch or interactive job. To better observe the peformance of this example using multiple GPUs, you can change the size of the CNN. For example, by increasing the size of the second argument in the definition of ```self.conv1``` and the first argument in ```self.conv2```, you can increase the size of the network and use more resources for training.
+
+    **`cifar.py`**
     ```python
     import torch
     import torchvision
@@ -225,15 +238,210 @@ Below we present a simple convolutional neural network example for getting start
     print('Finished Training')
     ```
 
-!!! Note
-	Currently, this code will run on a single GPU, specifically the GPU denoted ```cuda:0```. To use multiple GPUs via data parallelism, uncomment the two lines above the ```net.to(device)``` command. Furthermore, use of multiple GPUs require requesting multiple GPUs for the batch or interactive job.
+??? example "Distributed training workflow example (multi-node capable)"
 
-!!! Note
-	To better observe the multi-GPU peformance of the above example, you can change the size of the CNN. For example, by increasing the size of the second argument in the definition of ```self.conv1``` and the first argument in ```self.conv2```, you can increase the size of the network and use more resources for training.
+    Unlike the CIFAR10 example above, this example can be run across multiple Kestrel GPU nodes using Data Distributed Parallel (DDP). Assuming you save the Python code as the script `dist-train.py`, you can run the example between two GPU devices on different nodes via:
+
+    ```bash
+    salloc -A esifapps -p debug -t 04:00:00 --mem=80G --gres=gpu:1 -c 32 --ntasks-per-node 1 -N 2
+    ml pytorch
+    srun python dist-train.py
+    ```
+
+    **Note:** After setting up the distributed environment, the script `dist-train.py` performs a AllReduce benchmark using NCCL (the major type of collective used for synchronizing model gradients during distributed training). Expected NCCL AllReduce performance (Bus bandwidth) for this benchmark is expected to be ~22GB/s between 2 nodes with 1 GPU device each as configured in the `salloc` command above. After the AllReduce benchmark finishes, training a model on a dummy dataset begins; after 100 training epochs, the script saves a model checkpoint. Because it generates a dummy dataset on the fly, this script does **not** train a useful model and should be strictly viewed as an example of what a typical DDP training workflow with a relevant network communication benchmark could look like.
+
+    **`dist-train.py`**
+    ```python
+    import os
+    import time
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+    import torch.distributed as dist
+    from torch.nn.parallel import DistributedDataParallel as DDP
+    from torch.utils.data import Dataset, DataLoader
+    from torch.utils.data.distributed import DistributedSampler
+
+    # ---------------------------------------------------------
+    # Step 1: Distributed Environment Setup (Slurm/NCCL)
+    # ---------------------------------------------------------
+    def setup_distributed():
+        rank = int(os.environ.get("SLURM_PROCID", 0))
+        world_size = int(os.environ.get("SLURM_NTASKS", 1))
+        local_rank = int(os.environ.get("SLURM_LOCALID", 0))
+
+        nodelist = os.environ.get("SLURM_JOB_NODELIST", "localhost")
+        master_addr = os.environ.get("MASTER_ADDR", nodelist.split(',')[0].split('[')[0])
+        master_port = os.environ.get("MASTER_PORT", "29500")
+
+        os.environ["MASTER_ADDR"] = master_addr
+        os.environ["MASTER_PORT"] = master_port
+        os.environ["WORLD_SIZE"] = str(world_size)
+        os.environ["RANK"] = str(rank)
+        os.environ["LOCAL_RANK"] = str(local_rank)
+
+        dist.init_process_group(backend="nccl")
+        torch.cuda.set_device(local_rank)
+
+        return rank, local_rank, world_size
+
+    # ---------------------------------------------------------
+    # Step 1.5: Pure NCCL AllReduce Benchmark (nccl-tests equivalent)
+    # ---------------------------------------------------------
+    def benchmark_nccl(model, world_size, local_rank, rank, num_iters=50, num_warmup=10):
+        """
+        Simulates the C++ nccl-tests by doing explicit AllReduce calls on a payload
+        the exact size of the model's parameters.
+        """
+        # Calculate the total bytes the model parameters take up
+        numel = sum(p.numel() for p in model.parameters())
+        size_bytes = numel * 4 # float32 is 4 bytes
+
+        # Create a dummy payload to reduce
+        dummy_tensor = torch.randn(numel, dtype=torch.float32, device=local_rank)
+
+        if rank == 0:
+            print(f"\n--- Starting NCCL AllReduce Benchmark ---")
+            print(f"Payload Size: {size_bytes / 1e6:.2f} MB (Matches Model Size)")
+
+        # Warmup runs (ignoring timing)
+        for _ in range(num_warmup):
+            dist.all_reduce(dummy_tensor, op=dist.ReduceOp.SUM)
+        torch.cuda.synchronize()
+
+        # Timed runs using accurate CUDA events
+        start_event = torch.cuda.Event(enable_timing=True)
+        end_event = torch.cuda.Event(enable_timing=True)
+
+        start_event.record()
+        for _ in range(num_iters):
+            dist.all_reduce(dummy_tensor, op=dist.ReduceOp.SUM)
+        end_event.record()
+
+        # Wait for GPU queues to flush
+        torch.cuda.synchronize()
+
+        # Calculations
+        total_time_ms = start_event.elapsed_time(end_event)
+        avg_latency_ms = total_time_ms / num_iters
+        avg_latency_s = avg_latency_ms / 1000.0
+
+        # Algorithmic BW: Size / Latency
+        algo_bw = (size_bytes / 1e9) / avg_latency_s
+
+        # Bus BW: Standard formula for Ring/Tree AllReduce accounting for network traffic
+        bus_bw = algo_bw * (2 * (world_size - 1) / world_size)
+
+        if rank == 0:
+            print(f"Latency     : {avg_latency_ms:.2f} ms")
+            print(f"Algo BW     : {algo_bw:.2f} GB/s")
+            print(f"Bus BW      : {bus_bw:.2f} GB/s")
+            print(f"-----------------------------------------\n")
+
+
+    # ---------------------------------------------------------
+    # Step 2: Data Preparation with DistributedSampler
+    # ---------------------------------------------------------
+    class DummyDataset(Dataset):
+        def __init__(self, num_samples=1000, target_gb=60.0, local_rank=0):
+            target_bytes = target_gb * (1024**3)
+            total_elements = target_bytes / 4
+            self.feature_dim = int(total_elements / num_samples)
+            device = torch.device(f'cuda:{local_rank}')
+
+            if local_rank == 0:
+                print(f"Allocating ~{target_gb}GB Dataset on each GPU. Feature dim: {self.feature_dim}")
+
+            self.x = torch.randn(num_samples, self.feature_dim, device=device)
+            self.y = torch.randint(0, 2, (num_samples, 1), dtype=torch.float32, device=device)
+
+        def __len__(self): return len(self.x)
+        def __getitem__(self, idx): return self.x[idx], self.y[idx]
+
+    def main():
+        rank, local_rank, world_size = setup_distributed()
+
+        num_samples_per_gpu = 1000
+        dataset = DummyDataset(num_samples=num_samples_per_gpu, target_gb=60.0, local_rank=local_rank)
+        sampler = DistributedSampler(dataset, num_replicas=world_size, rank=rank, shuffle=True)
+        train_loader = DataLoader(dataset, batch_size=64, sampler=sampler)
+
+        # ---------------------------------------------------------
+        # Step 3: Model Definition & DDP Wrapping
+        # ---------------------------------------------------------
+        class SimpleClassifier(nn.Module):
+            def __init__(self, input_dim):
+                super().__init__()
+                self.layer1 = nn.Linear(input_dim, 16)
+                self.relu = nn.ReLU()
+                self.layer2 = nn.Linear(16, 1)
+                self.sigmoid = nn.Sigmoid()
+
+            def forward(self, x):
+                return self.sigmoid(self.layer2(self.relu(self.layer1(x))))
+
+        model = SimpleClassifier(input_dim=dataset.feature_dim).to(local_rank)
+
+        # ⚡ Run the explicit NCCL Benchmark before DDP hooks grab the model
+        benchmark_nccl(model, world_size, local_rank, rank)
+
+        model = DDP(model, device_ids=[local_rank], output_device=local_rank)
+        criterion = nn.BCELoss()
+        optimizer = optim.Adam(model.parameters(), lr=0.001)
+
+        # ---------------------------------------------------------
+        # Step 4: The Training Loop
+        # ---------------------------------------------------------
+        epochs = 100
+        model.train()
+
+        if rank == 0:
+            print(f"Starting Multi-Node Training on {world_size} GPUs...")
+
+        for epoch in range(epochs):
+            sampler.set_epoch(epoch)
+            epoch_loss = 0.0
+
+            # Track training loop time to see DDP overlap efficiency
+            torch.cuda.synchronize()
+            epoch_start_time = time.time()
+
+            for batch_inputs, batch_labels in train_loader:
+                batch_inputs = batch_inputs.to(local_rank, non_blocking=True)
+                batch_labels = batch_labels.to(local_rank, non_blocking=True)
+
+                optimizer.zero_grad()
+                outputs = model(batch_inputs)
+                loss = criterion(outputs, batch_labels)
+                loss.backward()
+                optimizer.step()
+                epoch_loss += loss.item()
+
+            torch.cuda.synchronize()
+            epoch_duration = time.time() - epoch_start_time
+
+            if rank == 0:
+                print(f"Epoch {epoch+1}/{epochs} | Loss: {epoch_loss/len(train_loader):.4f} | Time: {epoch_duration:.2f}s")
+
+        # ---------------------------------------------------------
+        # Step 5: Cleanup & Saving
+        # ---------------------------------------------------------
+        if rank == 0:
+            torch.save(model.module.state_dict(), "ddp_classifier.pth")
+            print("Model saved successfully.")
+
+        dist.destroy_process_group()
+
+    if __name__ == "__main__":
+        main()
+    ```
 
 ---
 
 ## TensorFlow
+
+!!! warning "TensorFlow deprecation notice"
+    As of late 2026, TensorFlow is no longer under active development for new features and/or functionality. However, for the foreseeable future, TensorFlow will be maintained for critical bug and security fixes. Refer to the [TensorFlow blog](https://blog.tensorflow.org/2026/12/whats-new-in-tensorflow-222.html) for more information.
 
 ### Installing TensorFlow (CPU)
 
@@ -268,18 +476,17 @@ You can install TensorFlow using the ```pip``` based approach described in [Tens
 
 ### Pre-built TensorFlow GPU module
 
-??? example "Experimental: Pre-built tensorflow/2.21.0 module (RHEL 9 GPU)"
+??? example "Pre-built tensorflow/2.21.0 module"
 
-    A pre-built `tensorflow` module is available on Kestrel's [**RHEL 9 GPU
-    nodes**](../../RHEL9_upgrade/index.md) as an alternative to building your own environment. It provides
+    A pre-built `tensorflow` module is available on Kestrel's GPU nodes
+    as an alternative to building your own environment. It provides
     TensorFlow 2.21.0 with Python 3.12 and GPU support for H100 (sm_90).
     CUDA 12.9 and cuDNN come from the `tensorflow[and-cuda]` pip
     wheels, while the on-node Slingshot-tuned NCCL 2.27.7 (libfabric-CXI) and
     system cuDNN 9.17 are layered in for correct multi-node collectives and to
     avoid an H100 conv-backprop regression under `MirroredStrategy`.
 
-    The module is reachable from the [**RHEL 9 GPU login node `kl5`**](../../RHEL9_upgrade/access.md) (log in
-    there, or `ssh kl5` from a RHEL 9 login). Load it with:
+    Load the TensorFlow module with:
 
     ```
     module load tensorflow
@@ -356,39 +563,6 @@ Find below a simple neural network example using the MNIST data set for getting 
 
 ---
 
-## Installing PyTorch on Gila
-
-The [Gila](../Systems/Gila/index.md) cluster hosts two types of accelerator nodes. Although both types use GPU drivers compatible with `cuda/13.1`, critically, they differ in their overall chip architecture: 
-
-1. NVIDIA A100 GPUs with Intel Xeon Icelake CPUs nodes (`x86`)
-2. NVIDIA Grace Hopper nodes (`arm`)
-
-!!! Note 
-    Python/conda environments built on Gila will only work for **either** `x86` or `arm` architectures depending on which node was used to create them. In other words, an environment created on an `x86`-based node hosting A100s would *not* be expected to work on an `arm`-based Grace Hopper node (and vice versa). This is generally true for all software managed on Gila. As such, always ensure you are using an environment that was created on the same node architecture you plan to run it on.
-
-Regardless of architecture, installing an accelerated version PyTorch on Gila is straightforward; simply load the `cuda` and `miniforge3` modules and pass the appropriate `index-url` to use cuda 13+ wheels. This example reflects a minimal arm-based environment that starts with `python` and the `numpy` package. Note that in this example, a project's `.conda-envs` folder is assumed to be organized to include `arm` and `x86` subfolders to distinguish environments created for the two different types of architectures:
-
-??? example "Creating an arm-based PyTorch environment for Grace Hopper nodes on Gila"
-    ```
-    # Connect to the arm login node
-    ssh gila-arm.hpc.nlr.gov
-    
-    # Request partial Grace Hopper node for 15 minutes to create arm-based environment
-    # Replace <allocation handle> accordingly
-    salloc -A <allocation handle> -p gh -t 00:15:00 --mem-per-cpu=2G -n 1 -c 8 --gres=gpu:1
-
-    # Define location for PyTorch environment (don't forget to replace <allocation handle>!)
-    EXAMPLE_TORCH_ENV=/projects/<allocation handle>/.conda-envs/arm/torch-test-env
-
-    # Load modules, create env, and use pip to install torch into it
-    ml cuda/13.1 miniforge3
-    mamba create --prefix=$EXAMPLE_TORCH_ENV python numpy -y
-    conda activate $EXAMPLE_TORCH_ENV
-    pip install torch --index-url https://download.pytorch.org/whl/cu130
-    ```
-
----
-
 ## Job Scripts
 
 The following job scripts work for either PyTorch or TensorFlow — activate the
@@ -430,8 +604,7 @@ sbatch <your_batch_file_name>.sb
     #SBATCH --time=00:30:00
     #SBATCH --job-name=<your-job-name>
 
-    module load conda
-    conda activate /projects/<your-project-name>/<your-user-name>/<conda-env-dir>/<pt or tf>
+    module load <pytorch/tensorflow>
 
     srun python <your-pytorch or tensorflow-code>.py
     ```
