@@ -284,12 +284,22 @@ do not load both at once.
 |--------|---------------|-----------|------------|
 | `spuma/2512` | OpenFOAM v2512 (`1ff2d45c00` build) | `nvidia/26.1`, `cudatoolkit/12.9` | H100 (sm_90) |
 
-Load the toolchain first, then the module from the shared module path. Without the toolchain,
-`spuma/2512` fails with `Cannot load module "craype-accel-nvidia90"`.
+The module loads its own toolchain (`nvidia/26.1`, `cudatoolkit/12.9`, and the
+Cray compiler environment), so nothing needs to be loaded first:
 
 ```bash
-module load cpe-stack/25.03 nvidia/26.1 PrgEnv-nvidia/8.6.0 cudatoolkit/12.9 craype-accel-nvidia90
-module use /nopt/nlr/apps/kestrel-gpu/software/spuma/modules
+module load spuma/2512
+```
+
+SPUMA needs the Kestrel GPU module stack. That is the default on the GPU login
+node (`kl5`) and in jobs submitted from it. From the CPU login node (`kl3`), or
+in a job submitted from it, the load stops with an error that says the GPU stack is
+not active. Start your session or job script with these lines instead:
+
+```bash
+source /nopt/nlr/apps/kestrel-gpu/lmod/lmod/init/bash
+module use /nopt/nlr/apps/kestrel-gpu/modules
+module load Core/26.05 application/26.05
 module load spuma/2512
 ```
 
@@ -298,6 +308,9 @@ GPU solvers need the memory-pool option on every run:
 ```bash
 simpleFoam -pool fixedSizeMemoryPool -poolSize 10
 ```
+
+Pre- and post-processing utilities such as `blockMesh`, `decomposePar` and
+`mapFields` do not take the pool option and run without it.
 
 !!! note "Use `bash ./Allrun` for tutorial scripts"
     Tutorial `Allrun` scripts start with `#!/bin/bash -l`, which resets the
@@ -326,8 +339,6 @@ simpleFoam -pool fixedSizeMemoryPool -poolSize 10
     source /nopt/nlr/apps/kestrel-gpu/lmod/lmod/init/bash
     module use /nopt/nlr/apps/kestrel-gpu/modules
     module load Core/26.05 application/26.05
-    module load cpe-stack/25.03 nvidia/26.1 PrgEnv-nvidia/8.6.0 cudatoolkit/12.9 craype-accel-nvidia90
-    module use /nopt/nlr/apps/kestrel-gpu/software/spuma/modules
     module load spuma/2512
     export have_cuda=true NVARCH=90
     set +u; source /nopt/nlr/apps/kestrel-gpu/software/spuma/spuma/etc/bashrc; set -u
@@ -340,6 +351,21 @@ simpleFoam -pool fixedSizeMemoryPool -poolSize 10
     The `occDrivAerStaticMesh` case needs 4 GPUs (`nCores 4` in
     `system/include/caseDefinition`) and uses `srun -n 4` from its `Allrun`.
     The full case runs `endTime 4000`; set `endTime 20` for a short check.
+
+### Additional solvers
+
+Besides the standard OpenFOAM v2512 GPU solvers, the `spuma/2512` module provides:
+
+- **OpenQBMM** population-balance and moment-method solvers (for example `pbeFoam`,
+  `pbeTransportFoam`, `mixingFoam`, `explicitRhoFoam`, `polydisperseBubbleFoam`). They load and
+  `pbeFoam` has been run on the GPU build; the others have not been tested yet.
+- **Avalanche** finite-area solvers (`faSavageHutterFoam`, `faParkerFukushimaFoam`,
+  `faTwoLayerAvalancheFoam`) and utilities (`slopeMesh`, `releaseAreaMapping`, `gridToSTL`). They run, but
+  are slow for small finite-area meshes, so request a generous time limit: the `entrainment` tutorial
+  takes about 13 minutes and `simpleslope` about 20.
+
+The PETSc coupling (`petsc4Foam`), ADIOS output, ParaView Catalyst and run-time VTK post-processing
+are not available in this build.
 
 For installation details, the build procedure, the list of tested tutorials
 with their expected results, and troubleshooting, see the SPUMA guides in the
