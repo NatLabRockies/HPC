@@ -6,23 +6,23 @@
 
 ## Getting Started
 
-GEOPHIRES-X is a pure Python code (NumPy, SciPy, CoolProp, and the SAM economic models). It does not use GPUs or MPI, and each case runs on a single core, typically in seconds. The module provides a self-contained Python 3.12 environment with GEOPHIRES-X 3.21.5 already installed.
+GEOPHIRES-X is a pure Python code (NumPy, SciPy, CoolProp, and the SAM economic models). It does not use GPUs or MPI, and each case is a serial run that typically finishes in seconds (NumPy may use a few BLAS threads; set `OMP_NUM_THREADS=1` to restrict a run to one core). The module provides a self-contained Python 3.12 environment with GEOPHIRES-X 3.21.5 already installed.
 
 ```
 module use /nopt/nlr/apps/kestrel-cpu/software/geophires-x/modules
 module load geophires-x/3.21.5
 ```
 
-Run one of the shipped examples (use an absolute output path in `/scratch` or `/projects`):
+Run one of the shipped examples (write output to `/scratch` or `/projects`):
 
 ```
 mkdir -p /scratch/$USER/geophires && cd /scratch/$USER/geophires
-geophires $GEOPHIRES_EXAMPLES/example1.txt /scratch/$USER/geophires/example1.out
+python3 -m geophires_x $GEOPHIRES_EXAMPLES/example1.txt /scratch/$USER/geophires/example1.out
 ```
 
 This writes the text report `example1.out` and a machine-readable `example1.json` next to it. `example1` should report an average net electricity production of 5.39 MW and a breakeven price of 8.82 cents/kWh.
 
-The `geophires` command is a small wrapper around `python3 -m geophires_x.GEOPHIRESv3 <input> <output>` that converts the paths to absolute paths. Reference inputs and outputs for the upstream examples are in `$GEOPHIRES_EXAMPLES`.
+`python3 -m geophires_x <input> [output]` is GEOPHIRES-X's command-line interface; `geophires` is provided as a shortcut for the same command. Reference inputs and outputs for the upstream examples are in `$GEOPHIRES_EXAMPLES`.
 
 The Python API can be used directly:
 
@@ -51,10 +51,10 @@ from geophires_x_client import GeophiresXClient
 	mkdir -p /scratch/$USER/geophires/results
 	cd /scratch/$USER/geophires
 
-	# Each case runs serially on one core
+	# Cases run one after another on a single core
 	for input in cases/*.txt; do
 	    name=$(basename $input .txt)
-	    geophires $input results/$name.out
+	    python3 -m geophires_x $input results/$name.out
 	done
 	```
 
@@ -90,11 +90,8 @@ The module is a miniforge-created Python 3.12 prefix with GEOPHIRES-X installed 
 **`TOUGH2 executable file does not exist in current working directory`**
 Inputs that select the TOUGH2 reservoir simulator (`Reservoir Model, 6`, such as upstream examples 6 and 7) need the external TOUGH2 executable, which is not installed on Kestrel. All other reservoir models work. If you have a licensed TOUGH2 binary, place it in the directory you run from.
 
-**`File example.txt not found` when calling `python3 -m geophires_x.GEOPHIRESv3` directly**
-GEOPHIRES-X does not reliably resolve relative paths. Pass absolute paths, or use the `geophires` command, which does this for you.
-
 **Results are written to the wrong place**
-If no output path is given, the report is written to `HDR.out` in the directory you launch from. Always pass an output file.
+If no output path is given, the report is written to `HDR.out` (and `HDR.json`) in the directory you launch from, overwriting any previous run. Pass an output file for each case.
 
 ## Support
 
