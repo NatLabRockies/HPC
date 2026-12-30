@@ -2,7 +2,7 @@
 
 **Documentation:** [GEOPHIRES-X on GitHub](https://github.com/NatLabRockies/GEOPHIRES-X) | [Documentation site](https://softwareengineerprogrammer.github.io/GEOPHIRES/)
 
-*GEOPHIRES-X is an open-source geothermal techno-economic simulator. It models the reservoir, wellbores, surface plant, and economics of a geothermal project, for electricity, direct-use heat, or combined heat and power, and reports quantities such as net power, levelized cost (LCOE/LCOH), and capital cost.* The scope of this documentation is limited to the [RHEL9](https://natlabrockies.github.io/HPC/RHEL9_upgrade/) CPU nodes on Kestrel, currently accessible through the `kl3` login node.
+*GEOPHIRES-X is an open-source geothermal techno-economic simulator. It models the reservoir, wellbores, surface plant, and economics of a geothermal project, for electricity, direct-use heat, or combined heat and power, and reports quantities such as net power, levelized cost (LCOE/LCOH), and capital cost.*
 
 ## Getting Started
 
