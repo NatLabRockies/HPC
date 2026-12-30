@@ -58,7 +58,43 @@ from geophires_x_client import GeophiresXClient
 	done
 	```
 
-Submit with `sbatch your_script.sh`. Because every case is independent, a large sweep can also be split across several jobs (or a Slurm job array) with each job handling a subset of the input files.
+Submit with `sbatch your_script.sh`.
+
+### Parameter sweeps (job arrays)
+
+Every case is independent, so a sweep runs best as a Slurm job array with one case per array task. Put one input file per case in a `cases/` directory next to the script:
+
+??? example "Kestrel CPU — job array, one case per task"
+
+	```slurm
+	#!/bin/bash
+	#SBATCH --account=<alloc>
+	#SBATCH --partition=standard
+	#SBATCH --nodes=1
+	#SBATCH --ntasks=1
+	#SBATCH --cpus-per-task=1
+	#SBATCH --time=00:30:00
+	#SBATCH --array=0-99%20
+	#SBATCH --output=%x-%A_%a.out
+
+	module use /nopt/nlr/apps/kestrel-cpu/software/geophires-x/modules
+	module load geophires-x/3.21.5
+	export OMP_NUM_THREADS=1
+
+	# One array task per input file in cases/
+	mapfile -t cases < <(ls cases/*.txt)
+	input=${cases[$SLURM_ARRAY_TASK_ID]}
+	name=$(basename "$input" .txt)
+
+	mkdir -p results
+	python3 -m geophires_x "$input" "results/$name.out"
+	```
+
+Submit with `sbatch your_script.sh`. Each task writes `results/<name>.out` and `results/<name>.json`.
+
+!!! note
+	Set `--array=0-<N-1>` to match the number of input files (`ls cases/*.txt | wc -l`). The `%20` limits how many tasks run at once; adjust or remove it as needed. Give each case its own output file, otherwise runs overwrite each other.
+
 
 ## Adding Python Packages
 
