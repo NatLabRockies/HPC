@@ -21,6 +21,7 @@ The following are packages that the NLR Computational Science Center supports:
 | [CP2K](./cp2k.md) | Quantum chemistry and solid state physics software package |
 | [Couenne](./idaes_solvers.md#couenne) | Open-source mixed integer nonlinear programming (MINLP) global optimization solver |
 | [FEniCS](./fenics.md) | Solving partial differential equations by the finite element method | 
+| [GEOPHIRES-X](./geophires-x.md) | Open-source geothermal techno-economic simulator for electricity and direct-use heat projects |
 | [GAMS](./gams.md) | High-level modeling system for mathematical programming and optimization | 
 | [Gaussian](./gaussian.md) | Program for calculating molecular electronic structure and reactivity | 
 | [Gurobi](./gurobi.md) | Solver for mathematical programming |

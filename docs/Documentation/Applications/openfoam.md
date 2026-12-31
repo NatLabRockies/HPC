@@ -274,6 +274,92 @@ tuning knobs, and the validated benchmark configuration:
 - Cray MPICH: `/nopt/nlr/apps/kestrel-cpu/software/openfoam/openfoam_v2512/openfoam_v2512_craympich/README.md`
 - OpenMPI: `/nopt/nlr/apps/kestrel-cpu/software/openfoam/openfoam_v2512/openfoam_v2512_openmpi/README.md`
 
+## SPUMA (GPU OpenFOAM) on Kestrel
+
+SPUMA runs OpenFOAM solvers on NVIDIA H100 GPUs (`gpu-h100s` and `gpu-h100`
+partitions). It is a separate build from the CPU `openfoam` modules above, so
+do not load both at once.
+
+| Module | OpenFOAM base | Toolchain | GPU target |
+|--------|---------------|-----------|------------|
+| `spuma/2512` | OpenFOAM v2512 (`1ff2d45c00` build) | `nvidia/26.1`, `cudatoolkit/12.9` | H100 (sm_90) |
+
+The module loads its own toolchain (`nvidia/26.1`, `cudatoolkit/12.9`, and the
+Cray compiler environment), so nothing needs to be loaded first:
+
+```bash
+module load spuma/2512
+```
+
+SPUMA is only available on the GPU nodes, so submit SPUMA jobs from a GPU login node.
+
+GPU solvers need the memory-pool option on every run:
+
+```bash
+simpleFoam -pool fixedSizeMemoryPool -poolSize 10
+```
+
+Pre- and post-processing utilities such as `blockMesh`, `decomposePar` and
+`mapFields` do not take the pool option and run without it.
+
+!!! note "Use `bash ./Allrun` for tutorial scripts"
+    Tutorial `Allrun` scripts start with `#!/bin/bash -l`, which resets the
+    environment and causes `WM_PROJECT_DIR: parameter null or not set`. Run them
+    as `bash ./Allrun` from a step where the module is loaded.
+
+!!! note "Coded function objects need `nvc++`"
+    Coded function objects are compiled at solver startup. Run them from a step
+    where the `spuma/2512` module is loaded, or the solver stops with
+    `nvc++: No such file or directory`.
+
+??? example "Sample GPU job script: 4 H100 GPUs, multi-GPU case"
+
+    ```bash
+    #!/bin/bash
+    #SBATCH --job-name=spuma-occ
+    #SBATCH --account=<your-account-name>
+    #SBATCH --nodes=1
+    #SBATCH --ntasks-per-node=128
+    #SBATCH --gres=gpu:4
+    #SBATCH --mem=320G
+    #SBATCH --time=04:00:00
+    #SBATCH --output=spuma-%j.out
+
+    module load spuma/2512
+    export have_cuda=true NVARCH=90
+    set +u; source /nopt/nlr/apps/kestrel-gpu/software/spuma/spuma/etc/bashrc; set -u
+
+    cp -r /nopt/nlr/apps/kestrel-gpu/software/spuma/examples/occDrivAerStaticMesh ~/occDrivAer
+    cd ~/occDrivAer
+    bash ./Allrun > log.allrun 2>&1
+    ```
+
+    The `occDrivAerStaticMesh` case needs 4 GPUs (`nCores 4` in
+    `system/include/caseDefinition`) and uses `srun -n 4` from its `Allrun`.
+    The full case runs `endTime 4000`; set `endTime 20` for a short check.
+
+### Additional solvers
+
+Besides the standard OpenFOAM v2512 GPU solvers, the `spuma/2512` module provides:
+
+- **OpenQBMM** population-balance and moment-method solvers (for example `pbeFoam`,
+  `pbeTransportFoam`, `mixingFoam`, `explicitRhoFoam`, `polydisperseBubbleFoam`). They load and
+  `pbeFoam` has been run on the GPU build; the others have not been tested yet.
+- **Avalanche** finite-area solvers (`faSavageHutterFoam`, `faParkerFukushimaFoam`,
+  `faTwoLayerAvalancheFoam`) and utilities (`slopeMesh`, `releaseAreaMapping`, `gridToSTL`). They run, but
+  are slow for small finite-area meshes, so request a generous time limit: the `entrainment` tutorial
+  takes about 13 minutes and `simpleslope` about 20.
+
+The PETSc coupling (`petsc4Foam`), ADIOS output, ParaView Catalyst and run-time VTK post-processing
+are not available in this build.
+
+For installation details, the build procedure, the list of tested tutorials
+with their expected results, and troubleshooting, see the SPUMA guides in the
+shared software folder:
+
+- Running SPUMA: `/nopt/nlr/apps/kestrel-gpu/software/spuma/SPUMA_running.md`
+- Installing SPUMA: `/nopt/nlr/apps/kestrel-gpu/software/spuma/SPUMA_installation.md`
+
 ## OpenFOAM on Gila
 
 Two versions are available on Gila. OpenFOAM 11 is the default.
