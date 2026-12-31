@@ -291,7 +291,7 @@ Cray compiler environment), so nothing needs to be loaded first:
 module load spuma/2512
 ```
 
-SPUMA is only available on the GPU nodes, so submit SPUMA jobs from a GPU login node (`kl5`).
+SPUMA is only available on the GPU nodes, so submit SPUMA jobs from a GPU login node.
 
 GPU solvers need the memory-pool option on every run:
 
