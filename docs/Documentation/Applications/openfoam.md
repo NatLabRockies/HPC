@@ -291,17 +291,7 @@ Cray compiler environment), so nothing needs to be loaded first:
 module load spuma/2512
 ```
 
-SPUMA needs the Kestrel GPU module stack. That is the default on the GPU login
-node (`kl5`) and in jobs submitted from it. From the CPU login node (`kl3`), or
-in a job submitted from it, the load stops with an error that says the GPU stack is
-not active. Start your session or job script with these lines instead:
-
-```bash
-source /nopt/nlr/apps/kestrel-gpu/lmod/lmod/init/bash
-module use /nopt/nlr/apps/kestrel-gpu/modules
-module load Core/26.05 application/26.05
-module load spuma/2512
-```
+SPUMA is only available on the GPU nodes, so submit SPUMA jobs from a GPU login node (`kl5`).
 
 GPU solvers need the memory-pool option on every run:
 
@@ -328,7 +318,6 @@ Pre- and post-processing utilities such as `blockMesh`, `decomposePar` and
     #!/bin/bash
     #SBATCH --job-name=spuma-occ
     #SBATCH --account=<your-account-name>
-    #SBATCH --partition=gpu-h100s
     #SBATCH --nodes=1
     #SBATCH --ntasks-per-node=128
     #SBATCH --gres=gpu:4
@@ -336,9 +325,6 @@ Pre- and post-processing utilities such as `blockMesh`, `decomposePar` and
     #SBATCH --time=04:00:00
     #SBATCH --output=spuma-%j.out
 
-    source /nopt/nlr/apps/kestrel-gpu/lmod/lmod/init/bash
-    module use /nopt/nlr/apps/kestrel-gpu/modules
-    module load Core/26.05 application/26.05
     module load spuma/2512
     export have_cuda=true NVARCH=90
     set +u; source /nopt/nlr/apps/kestrel-gpu/software/spuma/spuma/etc/bashrc; set -u

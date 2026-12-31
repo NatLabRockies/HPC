@@ -40,7 +40,6 @@ from geophires_x_client import GeophiresXClient
 	```slurm
 	#!/bin/bash
 	#SBATCH --account=<alloc>
-	#SBATCH --partition=standard
 	#SBATCH --nodes=1
 	#SBATCH --ntasks=1
 	#SBATCH --cpus-per-task=1
@@ -69,7 +68,6 @@ Every case is independent, so a sweep runs best as a Slurm job array with one ca
 	```slurm
 	#!/bin/bash
 	#SBATCH --account=<alloc>
-	#SBATCH --partition=standard
 	#SBATCH --nodes=1
 	#SBATCH --ntasks=1
 	#SBATCH --cpus-per-task=1
